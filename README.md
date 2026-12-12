@@ -1,6 +1,6 @@
 # QuiveMC Launcher
 
-The official open-source Minecraft launcher for the QuiveMC SMP server (`https://quivemc.com`).
+The official open-source Minecraft launcher for the QuiveMC SMP server (`http://mc.quivemc.com/`).
 
 ## Features
 - Launch any Minecraft Java Edition version
