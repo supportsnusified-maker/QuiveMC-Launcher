@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QuiveMC Launcher</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="../node_modules/skinview3d/bundles/skinview3d.bundle.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --p1:#8b5cf6;--p2:#a855f7;--p3:#c084fc;--pk:#ec4899;
+  --bg:#0d0618;--bg2:#1a0a2e;--bg3:#2d1b69;
+  --tl:#e2d9f3;--tm:#a89bc2;
+  --cb:rgba(45,27,105,.35);--cbr:rgba(139,92,246,.25);
+}
+/* ── Theme button ── */
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Inter',sans-serif;color:var(--tl);-webkit-user-select:none;user-select:none}
+
+/* ── Titlebar ── */
+.tb{position:fixed;top:0;left:0;right:0;height:38px;background:rgba(13,6,24,.98);border-bottom:1px solid rgba(139,92,246,.2);display:flex;align-items:center;z-index:1000;-webkit-app-region:drag}
+.tb-dots{display:flex;-webkit-app-region:no-drag;flex-shrink:0;height:38px;margin-left:auto;order:99}
+.tb-dot{width:46px;height:38px;border:none;cursor:pointer;background:transparent;color:rgba(200,190,220,.6);font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s;-webkit-app-region:no-drag}
+.tb-dot:hover{background:rgba(139,92,246,.18);color:#fff}
+.tb-dot.cl:hover{background:#e81123;color:#fff}
+.tb-title{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+.tb-logo{font-family:'Cinzel Decorative',serif;font-size:.75rem;font-weight:900;color:var(--tl);display:inline}
+.tb-logo span{color:var(--p2)}
+.tb-tag{font-size:.6rem;color:var(--tm);letter-spacing:.08em;margin-left:6px}
+.tb-right{padding:0 10px 0 14px;display:flex;align-items:center;gap:.5rem;-webkit-app-region:no-drag;flex-shrink:0;cursor:pointer}
+.tb-right:hover .tb-username{color:var(--tl)}
+.tb-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--pk));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;overflow:hidden;flex-shrink:0}
+.tb-avatar img{width:100%;height:100%;object-fit:cover}
+.tb-username{font-size:.74rem;color:var(--tm);transition:color .15s}
+
+/* ── Sidebar ── */
+.sb{position:fixed;left:0;top:38px;bottom:0;width:60px;background:rgba(13,6,24,.98);border-right:1px solid rgba(139,92,246,.12);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:2px;z-index:100;overflow:hidden}
+.sb-btn{width:42px;height:42px;border-radius:11px;border:none;background:transparent;color:var(--tm);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;position:relative;flex-shrink:0}
+.sb-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sb-btn:hover{background:rgba(139,92,246,.14);color:var(--tl);transform:scale(1.07)}
+.sb-btn.on{background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(236,72,153,.18));color:#fff;box-shadow:0 0 12px rgba(139,92,246,.35)}
+.sb-tip{position:absolute;left:50px;background:rgba(13,6,24,.96);border:1px solid var(--cbr);border-radius:6px;padding:.25rem .6rem;font-size:.7rem;font-weight:600;color:var(--tl);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:999}
+.sb-btn:hover .sb-tip{opacity:1}
+.sb-sep{width:26px;height:1px;background:rgba(139,92,246,.14);margin:3px 0;flex-shrink:0}
+
+/* ── Main area ── */
+.main{position:fixed;top:38px;left:60px;right:0;bottom:32px;overflow:hidden}
+
+/* ── Panels ── */
+.panel{display:none;width:100%;height:100%;background:var(--bg)}
+.panel.on{display:flex;flex-direction:column}
+
+/* ── HOME ── */
+.hero{position:relative;height:52%;min-height:200px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--bg2),var(--bg3))}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 8s ease}
+.hero:hover .hero-bg{transform:scale(1.04)}
+.hero-ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,6,24,.9) 0%,rgba(13,6,24,.4) 60%,transparent 100%)}
+.hero-cnt{position:absolute;bottom:1.6rem;left:2rem;max-width:420px}
+.h-pill{display:inline-block;background:linear-gradient(135deg,var(--p1),var(--pk));color:#fff;font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:.18rem .65rem;border-radius:50px;margin-bottom:.6rem}
+.h-title{font-family:'Cinzel Decorative',serif;font-size:1.85rem;font-weight:900;line-height:1.1;margin-bottom:.45rem}
+.h-title span{color:var(--p3)}
+.h-desc{font-size:.8rem;color:var(--tm);line-height:1.6;margin-bottom:.85rem}
+.h-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.btn-p{display:inline-flex;align-items:center;gap:.45rem;background:linear-gradient(135deg,var(--p1),var(--pk));color:#fff;border:none;cursor:pointer;padding:.6rem 1.4rem;border-radius:50px;font-size:.82rem;font-weight:700;font-family:'Inter',sans-serif;box-shadow:0 6px 22px rgba(139,92,246,.45);transition:transform .2s,box-shadow .2s}
+.btn-p:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 28px rgba(139,92,246,.6)}
+.btn-g{display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--tl);cursor:pointer;padding:.6rem 1.1rem;border-radius:50px;font-size:.8rem;font-weight:600;font-family:'Inter',sans-serif;transition:background .2s}
+.btn-g:hover{background:rgba(255,255,255,.14)}
+.home-news{flex:1;overflow-y:auto;padding:1.1rem 1.6rem;background:rgba(13,6,24,.82)}
+.home-news::-webkit-scrollbar{width:3px}
+.home-news::-webkit-scrollbar-thumb{background:rgba(139,92,246,.4);border-radius:3px}
+.nc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.7rem;margin-top:.8rem}
+.nc{background:var(--cb);border:1px solid var(--cbr);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s}
+.nc:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.5)}
+.nc-img{height:72px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg3),var(--bg2))}
+.nc-img svg{width:28px;height:28px;stroke:var(--p3);fill:none;stroke-width:1.5}
+.nc-body{padding:.6rem}
+.nc-tag{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--p3);margin-bottom:.22rem}
+.nc-title{font-size:.76rem;font-weight:600;color:var(--tl);line-height:1.4}
+
+/* ── PLAY ── */
+.play-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;padding:1.5rem;background:rgba(13,6,24,.5)}
+.play-title{font-family:'Cinzel Decorative',serif;font-size:1.6rem;font-weight:900;text-align:center}
+.play-title span{color:var(--p3)}
+.play-filters{display:flex;gap:.5rem;width:100%;max-width:520px;flex-wrap:wrap}
+.play-search{flex:1;min-width:130px;background:rgba(45,27,105,.3);border:1px solid var(--cbr);border-radius:8px;padding:.48rem .85rem;color:var(--tl);font-size:.8rem;font-family:'Inter',sans-serif;outline:none}
+.play-search::placeholder{color:rgba(168,155,194,.4)}
+.play-search:focus{border-color:var(--p2);box-shadow:0 0 0 2px rgba(168,85,247,.2)}
+.play-sel{background:rgba(45,27,105,.3);border:1px solid var(--cbr);border-radius:8px;padding:.48rem .75rem;color:var(--tl);font-size:.78rem;font-family:'Inter',sans-serif;cursor:pointer;appearance:none}
+.play-sel option{background:var(--bg2)}
+.ver-list{width:100%;max-width:520px;max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:.32rem}
+.ver-list::-webkit-scrollbar{width:3px}
+.ver-list::-webkit-scrollbar-thumb{background:rgba(139,92,246,.4);border-radius:3px}
+.ver-row{display:flex;align-items:center;gap:.5rem;background:var(--cb);border:1px solid var(--cbr);border-radius:8px;padding:.44rem .7rem;transition:border-color .15s}
+.ver-row:hover{border-color:rgba(139,92,246,.4)}
+.ver-type{font-size:.65rem;font-weight:700;min-width:60px;flex-shrink:0}
+.ver-id{flex:1;font-size:.8rem;font-weight:600;color:var(--tl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-sm{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;cursor:pointer;padding:.28rem .65rem;border-radius:7px;font-size:.72rem;font-weight:700;font-family:'Inter',sans-serif;white-space:nowrap;transition:opacity .2s;flex-shrink:0}
+.btn-sm:hover{opacity:.85}
+.btn-sm:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm.red{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.btn-sm.ghost{background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.28)}
+.prog-wrap{width:100%;max-width:520px;display:none}
+.prog-label{font-size:.74rem;color:var(--p3);margin-bottom:.32rem}
+.prog-track{background:rgba(139,92,246,.14);border-radius:50px;height:5px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--p1),var(--pk));border-radius:50px;transition:width .3s;width:0%}
+.play-fb{font-size:.74rem;color:var(--tm);min-height:1em;text-align:center}
+.play-ip{background:rgba(13,6,24,.7);border:1px solid var(--cbr);border-radius:9px;padding:.48rem 1.2rem;font-family:'Courier New',monospace;font-size:.88rem;color:var(--p3)}
+
+/* ── MODS ── */
+.mods-layout{display:flex;width:100%;height:100%;overflow:hidden}
+.mods-nav{width:190px;min-width:190px;background:rgba(13,6,24,.92);border-right:1px solid rgba(139,92,246,.1);display:flex;flex-direction:column;padding:.85rem;overflow:hidden;flex-shrink:0}
+.mods-nav-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--p3);margin-bottom:.6rem}
+.mods-nav-btn{width:100%;padding:.52rem .7rem;border-radius:7px;border:none;background:transparent;color:var(--tm);font-size:.8rem;font-family:'Inter',sans-serif;cursor:pointer;text-align:left;transition:all .18s;margin-bottom:2px;display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+.mods-nav-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.mods-nav-btn:hover{background:rgba(139,92,246,.12);color:var(--tl)}
+.mods-nav-btn.on{background:rgba(139,92,246,.2);color:#fff}
+.mods-content{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.mods-sub{display:none;flex:1;flex-direction:column;overflow:hidden}
+.mods-sub.on{display:flex}
+.browse-bar{padding:.7rem 1rem;background:rgba(13,6,24,.72);border-bottom:1px solid rgba(139,92,246,.1);display:flex;gap:.45rem;flex-wrap:wrap;flex-shrink:0}
+.mods-list{flex:1;overflow-y:auto;padding:.7rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.mods-list::-webkit-scrollbar{width:3px}
+.mods-list::-webkit-scrollbar-thumb{background:rgba(139,92,246,.4);border-radius:3px}
+.mod-card{background:var(--cb);border:1px solid var(--cbr);border-radius:9px;padding:.75rem .9rem;display:flex;align-items:center;gap:.75rem;transition:border-color .15s}
+.mod-card:hover{border-color:rgba(139,92,246,.4)}
+.mod-icon{width:38px;height:38px;border-radius:7px;background:linear-gradient(135deg,var(--bg3),var(--bg2));display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;overflow:hidden}
+.mod-icon img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.mod-info{flex:1;min-width:0}
+.mod-name{font-size:.82rem;font-weight:700;color:var(--tl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod-desc{font-size:.72rem;color:var(--tm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.12rem}
+.mod-tags{display:flex;gap:.4rem;margin-top:.22rem;flex-wrap:wrap}
+.mod-tag{font-size:.6rem;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.22);color:var(--p3);padding:.08rem .4rem;border-radius:50px;text-transform:capitalize}
+.mod-actions{display:flex;gap:.35rem;flex-shrink:0}
+.mods-empty{text-align:center;padding:3rem 1rem;color:var(--tm);font-size:.82rem;line-height:1.7}
+
+/* ── PROFILES ── */
+.prof-layout{display:flex;width:100%;height:100%;overflow:hidden}
+.prof-nav{width:190px;min-width:190px;background:rgba(13,6,24,.92);border-right:1px solid rgba(139,92,246,.1);display:flex;flex-direction:column;padding:.85rem;overflow:hidden;flex-shrink:0;gap:.4rem}
+.prof-item{padding:.52rem .75rem;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:.5rem}
+.prof-item:hover{background:rgba(139,92,246,.1);border-color:var(--cbr)}
+.prof-item.on{background:rgba(139,92,246,.2);border-color:rgba(139,92,246,.4)}
+.prof-item-icon{font-size:1rem;flex-shrink:0}
+.prof-item-info{flex:1;min-width:0}
+.prof-item-name{font-size:.8rem;font-weight:600;color:var(--tl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof-item-ver{font-size:.66rem;color:var(--tm)}
+.prof-main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.prof-toolbar{padding:.65rem 1rem;background:rgba(13,6,24,.72);border-bottom:1px solid rgba(139,92,246,.1);display:flex;gap:.45rem;align-items:center;flex-shrink:0}
+.prof-toolbar-label{flex:1;font-size:.82rem;font-weight:600;color:var(--tl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof-mods{flex:1;overflow-y:auto;padding:.7rem 1rem;display:flex;flex-direction:column;gap:.45rem}
+.prof-mods::-webkit-scrollbar{width:3px}
+.prof-mods::-webkit-scrollbar-thumb{background:rgba(139,92,246,.4);border-radius:3px}
+.prof-search-wrap{padding:.65rem 1rem;background:rgba(13,6,24,.72);border-top:1px solid rgba(139,92,246,.1);display:none;flex-direction:column;gap:.45rem;flex-shrink:0}
+
+/* ── ACCOUNT ── */
+.account-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:2rem;background:rgba(13,6,24,.5)}
+.acct-avatar-ring{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--pk));padding:3px;box-shadow:0 0 28px rgba(139,92,246,.4);flex-shrink:0}
+.acct-avatar-inner{width:100%;height:100%;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;overflow:hidden}
+.acct-avatar-inner img{width:100%;height:100%;object-fit:cover}
+.acct-status-dot{position:absolute;bottom:0;right:0;width:18px;height:18px;border-radius:50%;background:#28c840;border:2px solid var(--bg);box-shadow:0 0 8px #28c840}
+.code-box{font-family:'Courier New',monospace;font-size:1.5rem;font-weight:700;color:var(--p3);letter-spacing:.25em;padding:.5rem 1.25rem;background:rgba(13,6,24,.6);border:1px solid var(--cbr);border-radius:8px;text-align:center}
+
+/* ── CHANGELOG ── */
+.cl-wrap{flex:1;overflow-y:auto;padding:1.6rem 2rem;background:rgba(13,6,24,.96)}
+.cl-wrap::-webkit-scrollbar{width:3px}
+.cl-wrap::-webkit-scrollbar-thumb{background:rgba(139,92,246,.4);border-radius:3px}
+.cl-card{background:var(--cb);border:1px solid var(--cbr);border-radius:12px;overflow:hidden;max-width:620px;margin-bottom:1rem}
+.cl-head{background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(236,72,153,.1));padding:.8rem 1.2rem;border-bottom:1px solid var(--cbr);display:flex;align-items:center;justify-content:space-between}
+.cl-body{padding:.9rem 1.2rem}
+.cl-body li{font-size:.82rem;color:var(--tl);display:flex;gap:.5rem;padding:.18rem 0}
+.cl-body li span{color:var(--p3);flex-shrink:0}
+
+/* ── SETTINGS ── */
+.settings-wrap{flex:1;overflow-y:auto;padding:1.6rem 2rem;background:rgba(13,6,24,.96)}
+.settings-wrap::-webkit-scrollbar{width:3px}
+.settings-wrap::-webkit-scrollbar-thumb{background:rgba(139,92,246,.4);border-radius:3px}
+.settings-card{background:var(--cb);border:1px solid var(--cbr);border-radius:10px;padding:.9rem 1.1rem;margin-bottom:.75rem;max-width:580px}
+
+/* ── CREDITS ── */
+.credits-wrap{flex:1;overflow-y:auto;background:rgba(13,6,24,.96)}
+.credits-wrap::-webkit-scrollbar{width:3px}
+.credits-wrap::-webkit-scrollbar-thumb{background:rgba(139,92,246,.4);border-radius:3px}
+.credit-card{background:var(--cb);border:1px solid var(--cbr);border-radius:11px;padding:1rem 1.3rem;display:flex;align-items:center;gap:.9rem;max-width:600px}
+.credit-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+
+/* ── Status bar ── */
+.stbar{position:fixed;bottom:0;left:60px;right:0;height:32px;background:rgba(13,6,24,.98);border-top:1px solid rgba(139,92,246,.1);display:flex;align-items:center;padding:0 1rem;gap:1rem;z-index:100;font-size:.7rem;color:var(--tm)}
+.st-dot{width:6px;height:6px;border-radius:50%;background:#28c840;box-shadow:0 0 5px #28c840;animation:blink 2s ease-in-out infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.st-sep{width:1px;height:12px;background:rgba(139,92,246,.18)}
+
+/* ── Particles ── */
+.ptcls{position:fixed;inset:0;pointer-events:none;z-index:1}
+.ptcl{position:absolute;border-radius:50%;animation:fup linear infinite;opacity:0}
+@keyframes fup{0%{transform:translateY(0) scale(1);opacity:.7}100%{transform:translateY(-100vh) scale(0);opacity:0}}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:42px;left:50%;transform:translateX(-50%) translateY(16px);background:linear-gradient(135deg,var(--p1),var(--pk));color:#fff;padding:.55rem 1.3rem;border-radius:50px;font-size:.8rem;font-weight:700;box-shadow:0 8px 22px rgba(139,92,246,.45);opacity:0;transition:all .3s;z-index:9999;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(139,92,246,.35);border-radius:4px}
+</style>
+</head>
+<body>
+<div class="ptcls" id="ptcls"></div>
+<div class="toast" id="toast"></div>
+
+<!-- Titlebar -->
+<div class="tb">
+  <div class="tb-title">
+    <span class="tb-logo">QUIVE<span>MC</span></span>
+    <span class="tb-tag">LAUNCHER</span>
+  </div>
+  <div class="tb-right" onclick="show('account',document.querySelector('[data-id=account]'))">
+    <div class="tb-avatar" id="tb-avatar"><span id="tb-av-txt">?</span></div>
+    <span class="tb-username" id="tb-username">Not logged in</span>
+  </div>
+  <!-- Windows-style controls — far right -->
+  <div class="tb-dots">
+    <button class="tb-dot mn" onclick="window.electron.minimize()" title="Minimize">&#8211;</button>
+    <button class="tb-dot mx" onclick="window.electron.maximize()" title="Maximize">&#9633;</button>
+    <button class="tb-dot cl" onclick="window.electron.close()" title="Close">&#10005;</button>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<nav class="sb">
+  <button class="sb-btn on" data-id="home" onclick="show('home',this)">
+    <div class="sb-tip">Home</div>
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  </button>
+  <button class="sb-btn" data-id="play" onclick="show('play',this)">
+    <div class="sb-tip">Play</div>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+  </button>
+  <button class="sb-btn" data-id="mods" onclick="show('mods',this)">
+    <div class="sb-tip">Mods</div>
+    <svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+  </button>
+  <button class="sb-btn" data-id="profiles" onclick="show('profiles',this);loadProfiles()">
+    <div class="sb-tip">Profiles</div>
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+  </button>
+  <div class="sb-sep"></div>
+  <button class="sb-btn" data-id="map" onclick="show('map',this)">
+    <div class="sb-tip">Map</div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+  </button>
+  <button class="sb-btn" data-id="changelog" onclick="show('changelog',this)">
+    <div class="sb-tip">Changelog</div>
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+  </button>
+  <div class="sb-sep"></div>
+  <button class="sb-btn" data-id="settings" onclick="show('settings',this)">
+    <div class="sb-tip">Settings</div>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+  <button class="sb-btn" data-id="account" onclick="show('account',this)">
+    <div class="sb-tip">Account</div>
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+  </button>
+  <button class="sb-btn" data-id="credits" onclick="show('credits',this)">
+    <div class="sb-tip">Credits</div>
+    <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+  </button>
+</nav>
+
+<!-- Panels -->
+<div class="main">
+
+<!-- HOME -->
+<div class="panel on" id="panel-home">
+  <div class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-ov"></div>
+    <div class="hero-cnt">
+      <div class="h-pill">✨ Online 24/7</div>
+      <div class="h-title">QuiveMC <span>SMP</span></div>
+      <p class="h-desc">The ultimate Survival Multiplayer experience.</p>
+      <div class="h-btns">
+        <button class="btn-p" onclick="show('play',document.querySelector('[data-id=play]'))">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>Play Now
+        </button>
+        <button class="btn-g" onclick="show('mods',document.querySelector('[data-id=mods]'))">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/></svg>Mods
+        </button>
+        <button class="btn-g" onclick="show('changelog',document.querySelector('[data-id=changelog]'))">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>Changelog
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="home-news">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--p3);">Quick Links</div>
+    <div class="nc-grid">
+      <div class="nc" onclick="show('play',document.querySelector('[data-id=play]'))">
+        <div class="nc-img"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="var(--p3)" stroke="none"/></svg></div>
+        <div class="nc-body"><div class="nc-tag">Launcher</div><div class="nc-title">Launch Minecraft</div></div>
+      </div>
+      <div class="nc" onclick="show('mods',document.querySelector('[data-id=mods]'))">
+        <div class="nc-img"><svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg></div>
+        <div class="nc-body"><div class="nc-tag">Mods</div><div class="nc-title">Browse & Install Mods</div></div>
+      </div>
+      <div class="nc" onclick="show('profiles',document.querySelector('[data-id=profiles]'));loadProfiles()">
+        <div class="nc-img"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div class="nc-body"><div class="nc-tag">Profiles</div><div class="nc-title">Mod Profiles</div></div>
+      </div>
+      <div class="nc" onclick="show('changelog',document.querySelector('[data-id=changelog]'))">
+        <div class="nc-img"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="nc-body"><div class="nc-tag">Updates</div><div class="nc-title">Changelog v1.0.8</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAY -->
+<div class="panel" id="panel-play">
+  <div class="play-wrap">
+    <div class="play-title">Launch <span>Minecraft</span></div>
+    <p style="font-size:.8rem;color:var(--tm);text-align:center;max-width:420px;">Download and launch any Minecraft version. Install Fabric via Mods → Mod Loaders.</p>
+    <div class="play-filters">
+      <input class="play-search" id="ver-search" placeholder="Search version..." oninput="filterVersions()"/>
+      <select class="play-sel" id="ver-filter" onchange="filterVersions()">
+        <option value="release" selected>Releases</option>
+        <option value="all">All versions</option>
+        <option value="snapshot">Snapshots</option>
+        <option value="fabric">Fabric only</option>
+        <option value="old_beta">Old Beta</option>
+        <option value="old_alpha">Old Alpha</option>
+      </select>
+      <button class="btn-sm ghost" onclick="loadAvailableVersions()" title="Refresh">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </div>
+    <div class="ver-list" id="ver-list">
+      <div class="mods-empty">⏳ Loading versions from Mojang...</div>
+    </div>
+    <div class="prog-wrap" id="prog-wrap">
+      <div class="prog-label" id="prog-label">Installing...</div>
+      <div class="prog-track"><div class="prog-bar" id="prog-bar"></div></div>
+    </div>
+    <div class="play-fb" id="play-fb">Select a version to install or launch</div>
+    <!-- Also install Fabric checkbox -->
+    <label style="display:flex;align-items:center;gap:.45rem;font-size:.74rem;color:var(--tm);cursor:pointer;user-select:none;" id="fab-with-install-wrap">
+      <input type="checkbox" id="fab-with-install" style="accent-color:var(--p1);width:13px;height:13px;"/>
+      Also install Fabric mod loader
+    </label>
+
+    <!-- QuiveMC Recommended Pack -->
+    <div style="background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(236,72,153,.1));border:1px solid rgba(139,92,246,.4);border-radius:12px;padding:1rem 1.2rem;max-width:520px;width:100%;">
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;">
+        <span style="font-size:1.2rem;">⚡</span>
+        <div>
+          <div style="font-size:.85rem;font-weight:700;color:var(--tl);">QuiveMC Recommended Pack</div>
+          <div style="font-size:.7rem;color:var(--tm);">Fabric + Sodium + Iris + Simple Voice Chat + Jade + Fabric API</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+        <select class="play-sel" id="qmc-pack-ver" style="flex:1;min-width:100px;">
+          <option value="1.21.4">1.21.4</option>
+          <option value="1.21.1">1.21.1</option>
+          <option value="1.20.4">1.20.4</option>
+          <option value="1.20.1">1.20.1</option>
+        </select>
+        <button class="btn-p" onclick="installRecommendedPack()" id="qmc-pack-btn" style="font-size:.8rem;padding:.45rem 1.1rem;">
+          ⚡ Install Pack
+        </button>
+      </div>
+      <div id="qmc-pack-status" style="font-size:.72rem;color:var(--tm);margin-top:.45rem;min-height:1em;"></div>
+    </div>
+    <div style="display:flex;gap:.6rem;align-items:center;">
+      <div class="play-ip">play.quivemc.com:26614</div>
+      <button class="btn-sm ghost" onclick="copyIP()" title="Copy IP">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+    </div>
+    <div style="display:flex;gap:.5rem;">
+      <button class="btn-sm ghost" onclick="window.electron.openMcFolder()">📁 Game Folder</button>
+      <button class="btn-sm ghost" onclick="window.electron.openModsFolder()">🧩 Mods Folder</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODS -->
+<div class="panel" id="panel-mods">
+  <div class="mods-layout">
+    <div class="mods-nav">
+      <div class="mods-nav-label">Mods</div>
+      <button class="mods-nav-btn on" id="tab-browse" onclick="modsTab('browse')">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Browse Modrinth
+      </button>
+      <button class="mods-nav-btn" id="tab-installed" onclick="modsTab('installed');loadInstalledMods()">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Installed
+      </button>
+      <button class="mods-nav-btn" id="tab-loaders" onclick="modsTab('loaders');loadFabricVersions();loadForgeVersionList()">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Mod Loaders
+      </button>
+      <div style="flex:1"></div>
+      <button class="btn-sm ghost" onclick="window.electron.openModsFolder()" style="width:100%;justify-content:center;display:flex;align-items:center;gap:.35rem;">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Mods Folder
+      </button>
+    </div>
+    <div class="mods-content">
+      <!-- Browse -->
+      <div class="mods-sub on" id="sub-browse">
+        <div class="browse-bar">
+          <input class="play-search" id="mod-search" placeholder="Search Modrinth..." onkeydown="if(event.key==='Enter')searchMods()" style="flex:1;min-width:100px;"/>
+          <select class="play-sel" id="mod-mc-ver">
+            <option value="">All MC versions</option>
+            <option value="1.21.4">1.21.4</option>
+            <option value="1.21.1">1.21.1</option>
+            <option value="1.20.4">1.20.4</option>
+            <option value="1.20.1">1.20.1</option>
+            <option value="1.19.4">1.19.4</option>
+            <option value="1.18.2">1.18.2</option>
+          </select>
+          <select class="play-sel" id="mod-loader">
+            <option value="">Any loader</option>
+            <option value="fabric">Fabric</option>
+            <option value="forge">Forge</option>
+            <option value="neoforge">NeoForge</option>
+            <option value="quilt">Quilt</option>
+          </select>
+          <button class="btn-sm" onclick="searchMods()">Search</button>
+        </div>
+        <div class="mods-list" id="browse-list">
+          <div class="mods-empty">🧩 Search for mods above to get started.</div>
+        </div>
+      </div>
+      <!-- Installed -->
+      <div class="mods-sub" id="sub-installed">
+        <div class="browse-bar">
+          <span style="font-size:.8rem;color:var(--tl);font-weight:600;flex:1;">Installed in .quivemc/mods/</span>
+          <button class="btn-sm ghost" onclick="loadInstalledMods()">Refresh</button>
+        </div>
+        <div class="mods-list" id="installed-list"><div class="mods-empty">Loading...</div></div>
+      </div>
+      <!-- Loaders -->
+      <div class="mods-sub" id="sub-loaders">
+        <div style="padding:1.1rem;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:.85rem;">
+          <div style="background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);border-radius:9px;padding:.9rem 1rem;font-size:.8rem;color:var(--tm);line-height:1.6;">
+            Mods require a mod loader. Install <strong style="color:var(--tl);">Fabric</strong> (recommended) for most mods. Install the base Minecraft version first.
+          </div>
+          <div style="background:var(--cb);border:1px solid var(--cbr);border-radius:10px;padding:.9rem 1.1rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;">
+              <div>
+                <div style="font-size:.88rem;font-weight:700;color:var(--tl);">Fabric</div>
+                <div style="font-size:.72rem;color:var(--tm);">Lightweight, fast, recommended for most mods</div>
+              </div>
+              <span style="font-size:.62rem;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.28);color:#86efac;padding:.12rem .55rem;border-radius:50px;font-weight:700;">RECOMMENDED</span>
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center;">
+              <select class="play-sel" id="fabric-mc-ver" style="flex:1;">
+                <option value="">Loading versions...</option>
+              </select>
+              <button class="btn-sm" onclick="installFabric()" id="fabric-btn">Install Fabric</button>
+            </div>
+            <div id="fabric-status" style="font-size:.72rem;color:var(--tm);margin-top:.4rem;min-height:1em;"></div>
+          </div>
+          <div style="background:var(--cb);border:1px solid var(--cbr);border-radius:10px;padding:.9rem 1.1rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem;">
+              <div>
+                <div style="font-size:.88rem;font-weight:700;color:var(--tl);">Forge</div>
+                <div style="font-size:.72rem;color:var(--tm);">Compatible with most popular mods</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center;">
+              <select class="play-sel" id="forge-mc-ver" style="flex:1;">
+                <option value="">Select MC version first...</option>
+              </select>
+              <select class="play-sel" id="forge-ver" style="flex:1;">
+                <option value="">Load versions →</option>
+              </select>
+              <button class="btn-sm ghost" onclick="loadForgeVersions()" id="forge-load-btn">Load</button>
+              <button class="btn-sm" onclick="installForge()" id="forge-btn" style="display:none;">Install Forge</button>
+            </div>
+            <div id="forge-status" style="font-size:.72rem;color:var(--tm);margin-top:.4rem;min-height:1em;"></div>
+          </div>
+          <!-- OptiFine -->
+          <div style="background:var(--cb);border:1px solid var(--cbr);border-radius:10px;padding:.9rem 1.1rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem;">
+              <div>
+                <div style="font-size:.88rem;font-weight:700;color:var(--tl);">OptiFine</div>
+                <div style="font-size:.72rem;color:var(--tm);">HD textures, shaders, zoom &amp; performance</div>
+              </div>
+            </div>
+            <div style="font-size:.72rem;color:var(--tm);margin-bottom:.5rem;line-height:1.5;">
+              OptiFine cannot be downloaded automatically due to their anti-bot system.<br>
+              1. <a href="#" onclick="window.electron.openExternal('https://optifine.net/downloads');return false;" style="color:var(--p3);">Download OptiFine</a> from optifine.net for your MC version<br>
+              2. Click <strong style="color:var(--tl);">Pick Installer</strong> and select the downloaded jar<br>
+              3. The launcher installs it as a new version automatically
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center;">
+              <select class="play-sel" id="optifine-mc-ver" style="flex:1;"></select>
+              <button class="btn-sm ghost" onclick="pickOptiFineJar()" id="optifine-pick-btn">Pick Installer</button>
+            </div>
+            <div id="optifine-status" style="font-size:.72rem;color:var(--tm);margin-top:.4rem;min-height:1em;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILES -->
+<div class="panel" id="panel-profiles">
+  <div class="prof-layout">
+    <div class="prof-nav" id="prof-nav">
+      <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--p3);margin-bottom:.5rem;">Profiles</div>
+      <div id="prof-list" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.3rem;"></div>
+      <button class="btn-sm" style="width:100%;margin-top:.6rem;display:flex;align-items:center;justify-content:center;gap:.35rem;" onclick="showProfForm()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Profile
+      </button>
+    </div>
+    <div class="prof-main">
+      <!-- Create/edit form -->
+      <div id="prof-form" style="display:none;padding:.75rem 1rem;background:rgba(13,6,24,.72);border-bottom:1px solid rgba(139,92,246,.1);">
+        <div style="font-size:.82rem;font-weight:700;color:var(--tl);margin-bottom:.6rem;" id="prof-form-title">New Profile</div>
+        <input type="hidden" id="prof-form-id"/>
+        <div style="display:flex;gap:.45rem;margin-bottom:.5rem;">
+          <input class="play-search" id="prof-form-icon" style="width:46px;text-align:center;font-size:1.1rem;padding:.3rem;" placeholder="⛏️" maxlength="2"/>
+          <input class="play-search" id="prof-form-name" style="flex:1;" placeholder="Profile name"/>
+          <select class="play-sel" id="prof-form-ver" style="flex:1;"></select>
+          <select class="play-sel" id="prof-form-loader" style="width:90px;">
+            <option value="fabric">Fabric</option>
+            <option value="forge">Forge</option>
+            <option value="quilt">Quilt</option>
+            <option value="neoforge">NeoForge</option>
+            <option value="vanilla">Vanilla</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:.4rem;">
+          <button class="btn-sm" onclick="saveProfile()">Save</button>
+          <button class="btn-sm ghost" onclick="document.getElementById('prof-form').style.display='none'">Cancel</button>
+        </div>
+      </div>
+      <!-- Toolbar -->
+      <div class="prof-toolbar">
+        <span class="prof-toolbar-label" id="prof-active-label">Select a profile</span>
+        <button class="btn-sm" id="prof-launch-btn" style="display:none;" onclick="launchProfile()">▶ Launch</button>
+        <button class="btn-sm ghost" id="prof-add-mod-btn" style="display:none;" onclick="browseModsForProfile()">+ Add Mod</button>
+        <button class="btn-sm ghost" id="prof-folder-btn" style="display:none;padding:.28rem .5rem;" onclick="openProfileFolder()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </div>
+      <!-- Mods list -->
+      <div class="prof-mods" id="prof-mods"><div class="mods-empty">Select a profile to view its mods.</div></div>
+      <!-- Mod search -->
+      <div class="prof-search-wrap" id="prof-search-wrap">
+        <div style="font-size:.76rem;color:var(--p3);font-weight:700;">Add mods to this profile:</div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+          <input class="play-search" id="prof-mod-search" placeholder="Search Modrinth..." onkeydown="if(event.key==='Enter')searchModsForProfile()" style="flex:1;min-width:120px;"/>
+          <select class="play-sel" id="prof-mod-ver" style="width:90px;" title="MC Version"></select>
+          <select class="play-sel" id="prof-mod-loader" style="width:88px;" title="Mod loader">
+            <option value="">Any loader</option>
+            <option value="fabric">Fabric</option>
+            <option value="forge">Forge</option>
+            <option value="quilt">Quilt</option>
+            <option value="neoforge">NeoForge</option>
+          </select>
+          <button class="btn-sm" onclick="searchModsForProfile()">Search</button>
+          <button class="btn-sm ghost" onclick="document.getElementById('prof-search-wrap').style.display='none'">✕</button>
+        </div>
+        <div id="prof-mod-results" style="max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:.3rem;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNT -->
+<div class="panel" id="panel-account">
+  <div class="account-wrap">
+    <div id="acct-out" style="display:flex;flex-direction:column;align-items:center;gap:1.1rem;text-align:center;max-width:400px;">
+      <div class="acct-avatar-ring"><div class="acct-avatar-inner">👤</div></div>
+      <div>
+        <h2 style="font-size:1.05rem;font-weight:700;margin-bottom:.35rem;">Sign in with Microsoft</h2>
+        <p style="font-size:.8rem;color:var(--tm);line-height:1.6;">Connect your Minecraft account to use your real username and skin when launching.</p>
+      </div>
+      <button class="btn-p" onclick="startMsLogin()" id="ms-btn" style="display:flex;align-items:center;gap:.6rem;">
+        <svg width="15" height="15" viewBox="0 0 21 21" fill="currentColor"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+        Sign in with Microsoft
+      </button>
+      <div id="code-wrap" style="display:none;"></div>
+    </div>
+    <div id="acct-in" style="display:none;flex-direction:row;align-items:flex-start;gap:1.5rem;padding:1rem;max-width:900px;width:100%;">
+
+      <!-- LEFT: 3D skin + info + controls -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.8rem;flex-shrink:0;min-width:160px;">
+        <!-- 3D skin viewer -->
+        <div id="skin-3d-wrap" style="position:relative;width:140px;height:230px;cursor:grab;user-select:none;" title="Drag to rotate">
+          <canvas id="acct-skin-3d" width="140" height="230" style="border-radius:10px;"></canvas>
+          <div class="acct-status-dot" style="bottom:6px;right:6px;"></div>
+        </div>
+        <div style="text-align:center;">
+          <h2 id="acct-name" style="font-size:1rem;font-weight:700;margin-bottom:.15rem;"></h2>
+          <p style="font-size:.72rem;color:var(--tm);">Minecraft Java Edition</p>
+          <p id="acct-uuid" style="font-size:.6rem;color:rgba(168,155,194,.4);margin-top:.15rem;font-family:'Courier New',monospace;"></p>
+        </div>
+        <!-- Account info -->
+        <div style="background:var(--cb);border:1px solid var(--cbr);border-radius:10px;padding:.65rem 1rem;width:100%;text-align:left;">
+          <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--p3);margin-bottom:.4rem;">Account</div>
+          <div style="display:flex;flex-direction:column;gap:.28rem;">
+            <div style="display:flex;justify-content:space-between;font-size:.74rem;"><span style="color:var(--tm);">Type</span><span style="color:#86efac;font-weight:600;">Microsoft ✓</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.74rem;"><span style="color:var(--tm);">Edition</span><span style="color:var(--tl);">Java Edition</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.74rem;"><span style="color:var(--tm);">Servers</span><span style="color:#86efac;font-weight:600;">Online ✓</span></div>
+          </div>
+        </div>
+        <!-- Change skin controls -->
+        <div style="background:var(--cb);border:1px solid var(--cbr);border-radius:10px;padding:.65rem 1rem;width:100%;text-align:left;">
+          <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--p3);margin-bottom:.5rem;">Change Skin</div>
+          <div style="display:flex;gap:.5rem;margin-bottom:.5rem;">
+            <label style="display:flex;align-items:center;gap:.3rem;font-size:.74rem;color:var(--tm);cursor:pointer;">
+              <input type="radio" name="skin-variant" value="classic" checked onchange="previewSkinVariant('classic')" style="accent-color:var(--p1);"/> Classic
+            </label>
+            <label style="display:flex;align-items:center;gap:.3rem;font-size:.74rem;color:var(--tm);cursor:pointer;">
+              <input type="radio" name="skin-variant" value="slim" onchange="previewSkinVariant('slim')" style="accent-color:var(--p1);"/> Slim
+            </label>
+          </div>
+          <button class="btn-sm" onclick="changeSkin()" style="width:100%;">📁 Choose File</button>
+          <div id="skin-upload-status" style="font-size:.68rem;color:var(--tm);margin-top:.35rem;min-height:1em;"></div>
+        </div>
+        <button class="btn-g" onclick="msLogout()" style="font-size:.78rem;border-color:rgba(239,68,68,.3);color:#fca5a5;width:100%;">Sign out</button>
+      </div>
+
+      <!-- RIGHT: Saved skins with rotating 3D previews -->
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--p3);margin-bottom:.75rem;">Saved Skins</div>
+        <div id="skin-library" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:.6rem;max-height:400px;overflow-y:auto;padding-right:.25rem;"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MAP panel — hidden div, BrowserView handles all rendering -->
+<div class="panel" id="panel-map" style="display:none;"></div>
+
+<!-- CHANGELOG -->
+<div class="panel" id="panel-changelog">
+  <div class="cl-wrap">
+    <h2 style="font-size:1rem;font-weight:700;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--p3)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Changelog</h2>
+
+    <!-- v1.0.8 + v1.0.6 side by side -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem;">
+
+      <!-- v1.0.8 LATEST -->
+      <div class="cl-card" style="margin-bottom:0;">
+        <div class="cl-head">
+          <div style="display:flex;align-items:center;gap:.5rem;">
+            <span style="background:linear-gradient(135deg,var(--p1),var(--pk));color:#fff;font-size:.62rem;font-weight:700;padding:.12rem .55rem;border-radius:50px;">LATEST</span>
+            <span style="font-size:.88rem;font-weight:700;color:var(--tl);">v1.0.8</span>
+          </div>
+          <span style="font-size:.7rem;color:var(--tm);">December 2026</span>
+        </div>
+        <div class="cl-body">
+          <div style="font-size:.7rem;color:var(--tm);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:.4rem;">New Features</div>
+          <ul style="list-style:none;">
+            <li><span>+</span> BlueMap integration — view the full QuiveMC world map inside the launcher</li>
+            <li><span>+</span> Map panel in sidebar with live 3D world view</li>
+          </ul>
+          <div style="font-size:.7rem;color:var(--tm);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin:.4rem 0;">Bug Fixes</div>
+          <ul style="list-style:none;">
+            <li><span>✓</span> Fixed Discord RPC not showing on first launch after install</li>
+            <li><span>✓</span> Fixed Discord RPC trying only pipe 0 — now tries all pipes (0–9)</li>
+            <li><span>✓</span> Fixed duplicate sidebar element causing black overlay</li>
+            <li><span>✓</span> Fixed changelog sidebar button not working</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- v1.0.6 -->
+      <div class="cl-card" style="margin-bottom:0;">
+        <div class="cl-head">
+          <div style="display:flex;align-items:center;gap:.5rem;">
+            <span style="font-size:.88rem;font-weight:700;color:var(--tl);">v1.0.6</span>
+          </div>
+          <span style="font-size:.7rem;color:var(--tm);">December 2026</span>
+        </div>
+        <div class="cl-body">
+          <div style="font-size:.7rem;color:var(--tm);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:.4rem;">Bug Fixes</div>
+          <ul style="list-style:none;">
+            <li><span>✓</span> Fixed auto-updater not replacing installed exe correctly</li>
+            <li><span>✓</span> Fixed launcher not relaunching after update</li>
+            <li><span>✓</span> Added retry logic — retries file copy up to 10 times</li>
+            <li><span>✓</span> Fixed Discord RPC not showing on first launch</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- v1.0.2 below -->
+    <div class="cl-entry" style="margin-top:.25rem;">
+      <div class="cl-header">
+        <div style="display:flex;align-items:center;gap:.5rem;">
+          <span style="font-size:.88rem;font-weight:700;color:var(--tl);">v1.0.2</span>
+        </div>
+        <span style="font-size:.7rem;color:var(--tm);">December 2026</span>
+      </div>
+      <div class="cl-body">
+        <div style="font-size:.7rem;color:var(--tm);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:.4rem;">Bug Fixes & Improvements</div>
+        <ul style="list-style:none;">
+          <li><span>+</span> Microsoft account login now works with real browser (no white screen)</li>
+          <li><span>+</span> Forge mod loader support — install and launch Forge versions</li>
+          <li><span>+</span> Skin viewer shows your actual Minecraft skin</li>
+          <li><span>+</span> Change skin directly from the launcher (Classic & Slim model)</li>
+          <li><span>+</span> Mod profile loader selection (Fabric, Forge, Quilt, NeoForge)</li>
+          <li><span>+</span> Modrinth search filters by loader correctly</li>
+          <li><span>+</span> Windows-style titlebar controls</li>
+          <li><span>+</span> RAM setting in launcher settings (1–16GB)</li>
+          <li><span>+</span> Forge uses Java 21 automatically for compatibility</li>
+          <li><span>✓</span> Fixed launcher not closing from tray</li>
+          <li><span>✓</span> Fixed Fabric crash (Minecraft jar now always on classpath)</li>
+          <li><span>✓</span> Fixed game args merge for Forge/Fabric</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="panel" id="panel-settings">
+  <div class="settings-wrap">
+    <h2 style="font-size:1rem;font-weight:700;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--p3)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</h2>
+    <div class="settings-card">
+      <div style="font-size:.8rem;font-weight:600;margin-bottom:.35rem;">Fallback username (when not logged in)</div>
+      <div style="display:flex;gap:.5rem;">
+        <input class="play-search" id="mc-username" placeholder="Your username" style="flex:1;" value="Player"/>
+        <button class="btn-sm" onclick="saveUsername()">Save</button>
+      </div>
+      <div style="font-size:.7rem;color:var(--tm);margin-top:.3rem;">Used when no Microsoft account is connected.</div>
+    </div>
+    <div class="settings-card">
+      <div style="font-size:.8rem;font-weight:600;margin-bottom:.5rem;">Java Memory (RAM)</div>
+      <div style="display:flex;align-items:center;gap:.7rem;">
+        <input type="range" id="ram-slider" min="1" max="16" step="1" value="4" style="flex:1;accent-color:var(--p1);" oninput="document.getElementById('ram-label').textContent=this.value+'GB'"/>
+        <span id="ram-label" style="font-size:.8rem;color:var(--tl);font-weight:700;width:36px;">4GB</span>
+        <button class="btn-sm" onclick="saveRam()">Save</button>
+      </div>
+      <div style="font-size:.7rem;color:var(--tm);margin-top:.3rem;">Higher = fewer crashes with many mods. CurseForge default is 4-6GB.</div>
+    </div>
+      <div style="display:flex;flex-direction:column;gap:.35rem;">
+        <button class="btn-g" style="justify-content:flex-start;" onclick="window.electron.openMcFolder()">📁 Open game folder (.quivemc)</button>
+        <button class="btn-g" style="justify-content:flex-start;" onclick="window.electron.openModsFolder()">🧩 Open mods folder</button>
+      </div>
+    </div>
+    <div class="settings-card">
+      <div style="font-size:.8rem;font-weight:600;color:var(--tl);">Version</div>
+      <div style="font-size:.72rem;color:var(--tm);margin-top:.2rem;">QuiveMC Launcher v1.0.8</div>
+    </div>
+  </div>
+</div>
+
+<!-- CREDITS -->
+<div class="panel" id="panel-credits">
+  <div class="credits-wrap">
+    <div style="text-align:center;padding:2.5rem 1.5rem 1.5rem;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(139,92,246,.14),transparent 70%);">
+      <div style="font-size:1.8rem;margin-bottom:.5rem;">💜</div>
+      <h2 style="font-family:'Cinzel Decorative',serif;font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,#e2d9f3,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.35rem;">Special Thanks</h2>
+      <p style="font-size:.8rem;color:var(--tm);max-width:400px;margin:0 auto;">QuiveMC wouldn't exist without these incredible people.</p>
+    </div>
+    <div style="padding:0 1.5rem 2.5rem;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:.6rem;">
+      <div class="credit-card" style="border-color:rgba(139,92,246,.4);background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(236,72,153,.1));">
+        <div class="credit-av" style="background:linear-gradient(135deg,var(--p1),var(--pk));">👑</div>
+        <div><div style="font-size:.88rem;font-weight:700;color:var(--tl);">Roberto</div><div style="font-size:.76rem;color:var(--tm);margin-top:.12rem;">For making all of this possible; a huge thank you for everything.</div></div>
+      </div>
+      <div class="credit-card">
+        <div class="credit-av" style="background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.3);">🛡️</div>
+        <div><div style="font-size:.88rem;font-weight:700;color:var(--tl);">CrazyDvck</div><div style="font-size:.76rem;color:var(--tm);margin-top:.12rem;">For all the help on the server and testing.</div></div>
+      </div>
+      <div class="credit-card">
+        <div class="credit-av" style="background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.3);">🐛</div>
+        <div><div style="font-size:.88rem;font-weight:700;color:var(--tl);">slothking87</div><div style="font-size:.76rem;color:var(--tm);margin-top:.12rem;">For the dedicated bug testing.</div></div>
+      </div>
+      <div class="credit-card">
+        <div class="credit-av" style="background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.3);">⚡</div>
+        <div><div style="font-size:.88rem;font-weight:700;color:var(--tl);">Soundergibb</div><div style="font-size:.76rem;color:var(--tm);margin-top:.12rem;">For testing the early beta.</div></div>
+      </div>
+      <div class="credit-card">
+        <div class="credit-av" style="background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.3);">⭐</div>
+        <div><div style="font-size:.88rem;font-weight:700;color:var(--tl);">alexberg</div><div style="font-size:.76rem;color:var(--tm);margin-top:.12rem;">For your continued support and contributions.</div></div>
+      </div>
+      <div class="credit-card">
+        <div class="credit-av" style="background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.3);">🤝</div>
+        <div><div style="font-size:.88rem;font-weight:700;color:var(--tl);">Isak11006</div><div style="font-size:.76rem;color:var(--tm);margin-top:.12rem;">For always being there to help and support the project.</div></div>
+      </div>
+      <div class="credit-card" style="border-color:rgba(236,72,153,.3);background:linear-gradient(135deg,rgba(236,72,153,.08),rgba(139,92,246,.08));justify-content:center;text-align:center;flex-direction:column;">
+        <div style="font-size:1.3rem;margin-bottom:.35rem;">🌍</div>
+        <div style="font-size:.88rem;font-weight:700;color:var(--tl);margin-bottom:.25rem;">Our Members</div>
+        <div style="font-size:.78rem;color:var(--tm);max-width:360px;">For being the heart of the community — without you, there is no QuiveMC.</div>
+      </div>
+      <div style="text-align:center;margin-top:.75rem;font-size:.68rem;color:rgba(168,155,194,.35);">QuiveMC Launcher v1.0.8 · Built with ❤️</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- Status bar -->
+<div class="stbar">
+  <div class="st-dot"></div>
+  <span style="color:var(--tl);font-weight:600;">Server Online</span>
+  <div class="st-sep"></div>
+  <span>play.quivemc.com:26614</span>
+  <div class="st-sep"></div>
+  <span id="stbar-ver">Select a version</span>
+</div>
+
+<script>
+// ── Utils ─────────────────────────────────────────────────────────────────────
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(msg,dur){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur||2500)}
+
+// ── Background ────────────────────────────────────────────────────────────────
+document.getElementById('heroBg').style.backgroundImage="url('../assets/bg.jpg')";
+
+// ── Particles ─────────────────────────────────────────────────────────────────
+(function(){var c=document.getElementById('ptcls'),cols=['#8b5cf6','#a855f7','#c084fc','#ec4899','#f472b6'];for(var i=0;i<18;i++){var p=document.createElement('div');p.className='ptcl';var s=2+Math.random()*4;p.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'%;bottom:0;background:'+cols[Math.floor(Math.random()*cols.length)]+';animation-duration:'+(10+Math.random()*15)+'s;animation-delay:'+Math.random()*10+'s';c.appendChild(p)}})();
+
+// ── Panel switching ───────────────────────────────────────────────────────────
+function show(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('on'));
+  if(id !== 'map'){
+    var panel=document.getElementById('panel-'+id);
+    if(panel) panel.classList.add('on');
+  }
+  if(el) el.classList.add('on');
+  if(window.electron&&window.electron.showMap){
+    window.electron.showMap(id==='map');
+  }
+}
+
+// ── Version manager ───────────────────────────────────────────────────────────
+var allVersions=[],allFabricVersions=[],installedVersions=new Set();
+
+async function loadAvailableVersions(){
+  if(!window.electron)return;
+  document.getElementById('ver-list').innerHTML='<div class="mods-empty">⏳ Loading...</div>';
+  var[av,inst]=await Promise.all([window.electron.getAvailableVersions(),window.electron.getVersions()]);
+  installedVersions=new Set(inst||[]);
+  allFabricVersions=(inst||[]).filter(v=>v.startsWith('fabric-'));
+  if(!av.success){document.getElementById('ver-list').innerHTML='<div class="mods-empty">❌ '+esc(av.error)+'</div>';return;}
+  allVersions=av.versions||[];
+  filterVersions();
+}
+
+function filterVersions(){
+  var filter=(document.getElementById('ver-filter')||{}).value||'release';
+  var search=((document.getElementById('ver-search')||{}).value||'').trim().toLowerCase();
+  var vers;
+  // Build loader versions from installed: fabric, forge, quilt, neoforge
+  var loaderVersions=[...installedVersions]
+    .filter(id=>id.startsWith('fabric-')||id.toLowerCase().includes('forge')||id.startsWith('quilt-')||id.toLowerCase().includes('neoforge')||id.toLowerCase().includes('optifine'))
+    .map(id=>({id,type:id.startsWith('fabric-')?'fabric':id.toLowerCase().includes('neoforge')?'neoforge':id.startsWith('quilt-')?'quilt':id.toLowerCase().includes('optifine')?'optifine':'forge',url:'',installed:true}));
+  if(filter==='fabric'){vers=loaderVersions.filter(v=>v.type==='fabric');}
+  else if(filter==='all'){vers=[...loaderVersions,...allVersions];}
+  else{vers=[...loaderVersions,...allVersions.filter(v=>v.type===filter)];}
+  if(search)vers=vers.filter(v=>v.id.toLowerCase().includes(search));
+  // Deduplicate by id
+  var seen=new Set();vers=vers.filter(v=>{if(seen.has(v.id))return false;seen.add(v.id);return true;});
+  var typeCol={release:'#86efac',snapshot:'#fbbf24',old_beta:'#93c5fd',old_alpha:'#f9a8d4',fabric:'#c084fc',forge:'#f97316',quilt:'#60a5fa',neoforge:'#f43f5e',optifine:'#facc15'};
+  var list=document.getElementById('ver-list');
+  if(!vers.length){list.innerHTML='<div class="mods-empty">No versions found.</div>';return;}
+  list.innerHTML=vers.map(function(v){
+    var inst=installedVersions.has(v.id)||v.installed;
+    var c=typeCol[v.type]||'#a89bc2';
+    return '<div class="ver-row">'
+      +'<span class="ver-type" style="color:'+c+'">'+v.type+'</span>'
+      +'<span class="ver-id">'+esc(v.id)+'</span>'
+      +(inst
+        ?'<span style="font-size:.62rem;color:#86efac;flex-shrink:0;">✓</span><button class="btn-sm" onclick="launchVersion(\''+esc(v.id)+'\')">▶</button>'
+         +(v.type!=='fabric'?'<button class="btn-sm red" onclick="deleteVersion(\''+esc(v.id)+'\')">✕</button>':'')
+        :'<button class="btn-sm" onclick="installVersion(\''+esc(v.id)+'\',\''+esc(v.url)+'\')">↓ Install</button>')
+      +'</div>';
+  }).join('');
+}
+
+async function installVersion(id,url){
+  if(!window.electron)return;
+  var prog=document.getElementById('prog-wrap'),label=document.getElementById('prog-label'),bar=document.getElementById('prog-bar'),fb=document.getElementById('play-fb');
+  prog.style.display='block';fb.textContent='Installing '+id+'...';fb.style.color='var(--p3)';
+  window.electron.onInstallProgress&&window.electron.onInstallProgress(function(d){label.textContent=d.step;bar.style.width=d.percent+'%'});
+  var r=await window.electron.installVersion({versionId:id,versionUrl:url});
+  if(r.success){
+    toast('✅ '+id+' installed!',3000);fb.textContent='✅ '+id+' installed!';fb.style.color='#86efac';installedVersions.add(id);filterVersions();document.getElementById('stbar-ver').textContent=id;
+    // If "also install Fabric" was checked, install it now
+    var fabChk=document.getElementById('fab-with-install');
+    if(fabChk&&fabChk.checked){
+      fb.textContent='Installing Fabric for '+id+'...';fb.style.color='var(--p3)';
+      var fr=await window.electron.installFabric({mcVersion:id});
+      if(fr&&fr.success){toast('✅ Fabric installed!',3000);fb.textContent='✅ Fabric installed!';fb.style.color='#86efac';}
+      else{toast('⚠️ Fabric install failed: '+(fr?fr.error:''),4000);}
+      fabChk.checked=false;
+    }
+  }
+  else{toast('❌ '+r.error,5000);fb.textContent='❌ '+r.error;fb.style.color='#fca5a5';}
+  setTimeout(()=>{prog.style.display='none';bar.style.width='0%';fb.textContent='Select a version';fb.style.color=''},3000);
+}
+
+function showLaunchOverlay(version) {
+  var o = document.getElementById('launch-overlay');
+  o.classList.add('active');
+  document.getElementById('launch-overlay-version').textContent = version || '';
+  var bar = document.getElementById('launch-overlay-bar');
+  var status = document.getElementById('launch-overlay-status');
+  var steps = [
+    [5,  'Preparing launch...'],
+    [20, 'Loading Fabric...'],
+    [40, 'Initializing mods...'],
+    [60, 'Loading assets...'],
+    [80, 'Starting Minecraft...'],
+    [95, 'Almost ready...'],
+  ];
+  var i = 0;
+  bar.style.width = '0%';
+  window._launchOverlayTimer = setInterval(() => {
+    if (i < steps.length) {
+      bar.style.width = steps[i][0] + '%';
+      status.textContent = steps[i][1];
+      i++;
+    }
+  }, 2200);
+}
+
+function hideLaunchOverlay() {
+  clearInterval(window._launchOverlayTimer);
+  var bar = document.getElementById('launch-overlay-bar');
+  var status = document.getElementById('launch-overlay-status');
+  bar.style.width = '100%';
+  status.textContent = 'Minecraft is running!';
+  setTimeout(() => {
+    document.getElementById('launch-overlay').classList.remove('active');
+    bar.style.width = '0%';
+  }, 1200);
+}
+
+
+async function launchVersion(version){
+  if(!window.electron)return;
+  var username=localStorage.getItem('mc_username')||'Player';
+  var acc=await window.electron.msGetAccount();
+  if(acc&&acc.account)username=acc.account.username;
+  var fb=document.getElementById('play-fb');
+  fb.textContent='⏳ Launching '+version+'...';fb.style.color='var(--p3)';
+  document.getElementById('stbar-ver').textContent='Launching '+version+'...';
+  showLaunchOverlay(version);
+  var r=await window.electron.launch({version,username,ramGb:parseInt(localStorage.getItem('mc_ram_gb')||'4')});
+  hideLaunchOverlay();
+  if(r&&r.success){
+    toast('✅ Minecraft '+version+' launched!',3000);
+    fb.textContent='✅ Minecraft is running!';fb.style.color='#86efac';
+    document.getElementById('stbar-ver').textContent='Playing '+version;
+    window.electron.discordPresence&&window.electron.discordPresence({state:'Playing '+version,details:'On QuiveMC SMP'});
+  }
+  else{toast('❌ '+(r?r.error:'Launch failed'),5000);fb.textContent='❌ '+(r?r.error:'Launch failed');fb.style.color='#fca5a5';document.getElementById('stbar-ver').textContent=version;}
+  setTimeout(()=>{fb.textContent='Select a version';fb.style.color='';},6000);
+}
+
+async function installRecommendedPack(){
+  if(!window.electron)return;
+  var mcVer=document.getElementById('qmc-pack-ver').value;
+  var btn=document.getElementById('qmc-pack-btn');
+  var status=document.getElementById('qmc-pack-status');
+  btn.disabled=true;btn.textContent='Installing...';
+
+  // The pack: Sodium, Iris, Simple Voice Chat, Jade, Fabric API
+  var PACK_MODS = [
+    { name:'Fabric API',          slug:'fabric-api' },
+    { name:'Sodium',              slug:'sodium' },
+    { name:'Iris Shaders',        slug:'iris' },
+    { name:'Simple Voice Chat',   slug:'simple-voice-chat' },
+    { name:'Jade',                slug:'jade' },
+  ];
+
+  try {
+    // Step 1: Install Minecraft version if not installed
+    status.textContent='Checking Minecraft '+mcVer+'...';
+    var versions=await window.electron.getVersions();
+    if(!(versions||[]).includes(mcVer)){
+      status.textContent='Installing Minecraft '+mcVer+'...';
+      var avail=await window.electron.getAvailableVersions();
+      var ver=(avail.versions||[]).find(v=>v.id===mcVer);
+      if(!ver){toast('❌ Minecraft '+mcVer+' not found');btn.disabled=false;btn.textContent='⚡ Install Pack';return;}
+      await window.electron.installVersion({versionId:ver.id,versionUrl:ver.url});
+    }
+
+    // Step 2: Install Fabric
+    var hasFabric=(versions||[]).some(v=>v.startsWith('fabric-loader-')&&v.endsWith('-'+mcVer));
+    if(!hasFabric){
+      status.textContent='Installing Fabric for '+mcVer+'...';
+      var fr=await window.electron.installFabric({mcVersion:mcVer});
+      if(!fr.success){toast('❌ Fabric failed: '+fr.error,5000);btn.disabled=false;btn.textContent='⚡ Install Pack';return;}
+    }
+
+    // Step 3: Install each mod from Modrinth
+    for(var i=0;i<PACK_MODS.length;i++){
+      var mod=PACK_MODS[i];
+      status.textContent='Installing '+mod.name+' ('+(i+1)+'/'+PACK_MODS.length+')...';
+      try {
+        // Search by slug
+        var sr=await window.electron.modrinthSearch({query:mod.slug,mcVersion:mcVer,loader:'fabric',limit:5});
+        if(!sr.success||!sr.data.hits.length)continue;
+        // Find exact slug match
+        var hit=sr.data.hits.find(h=>h.slug===mod.slug)||sr.data.hits[0];
+        var vr=await window.electron.modrinthGetVersions({projectId:hit.project_id,mcVersion:mcVer,loader:'fabric'});
+        if(!vr.success||!vr.data.length)continue;
+        var file=(vr.data[0].files||[]).find(f=>f.primary)||vr.data[0].files[0];
+        if(!file)continue;
+        await window.electron.modrinthInstall({downloadUrl:file.url,fileName:file.filename});
+      } catch(e){ /* skip failed mod */ }
+    }
+
+    // Step 4: Refresh versions
+    var inst=await window.electron.getVersions();
+    installedVersions=new Set(inst||[]);
+    filterVersions();
+
+    status.style.color='#86efac';
+    status.textContent='✅ Pack installed! Launch fabric-loader-*-'+mcVer+' from the Play tab.';
+    toast('✅ QuiveMC pack installed for '+mcVer+'!',4000);
+  } catch(e){
+    status.style.color='#fca5a5';
+    status.textContent='❌ '+e.message;
+    toast('❌ '+e.message,5000);
+  }
+  btn.disabled=false;btn.textContent='⚡ Install Pack';
+}
+
+async function deleteVersion(id){
+  if(!window.electron||!confirm('Delete Minecraft '+id+'?'))return;
+  var r=await window.electron.deleteVersion({versionId:id});
+  if(r.success){toast('🗑️ Deleted '+id);installedVersions.delete(id);filterVersions();}
+  else toast('❌ '+r.error);
+}
+
+function copyIP(){navigator.clipboard&&navigator.clipboard.writeText('play.quivemc.com:26614').then(()=>toast('✅ IP copied!'))}
+
+// Auto-refresh every 30s
+setInterval(async function(){
+  if(!allVersions.length||!window.electron)return;
+  var[av,inst]=await Promise.all([window.electron.getAvailableVersions(),window.electron.getVersions()]);
+  if(!av.success)return;
+  var newVers=av.versions||[];
+  var oldIds=new Set(allVersions.map(v=>v.id));
+  var hadNew=newVers.some(v=>!oldIds.has(v.id));
+  allVersions=newVers;installedVersions=new Set(inst||[]);allFabricVersions=(inst||[]).filter(v=>v.startsWith('fabric-'));
+  filterVersions();
+  if(hadNew)toast('🆕 New Minecraft version available!',4000);
+},30000);
+
+// ── Mods ──────────────────────────────────────────────────────────────────────
+function modsTab(tab){
+  document.querySelectorAll('.mods-sub').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.mods-nav-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sub-'+tab).classList.add('on');
+  document.getElementById('tab-'+tab).classList.add('on');
+}
+
+async function searchMods(){
+  if(!window.electron)return;
+  var q=document.getElementById('mod-search').value.trim();
+  var mcVer=document.getElementById('mod-mc-ver').value;
+  var loader=document.getElementById('mod-loader').value;
+  var list=document.getElementById('browse-list');
+  list.innerHTML='<div class="mods-empty">⏳ Searching Modrinth...</div>';
+  var r=await window.electron.modrinthSearch({query:q,mcVersion:mcVer,loader,limit:20});
+  if(!r.success){list.innerHTML='<div class="mods-empty">❌ '+esc(r.error)+'</div>';return;}
+  var hits=r.data.hits||[];
+  if(!hits.length){list.innerHTML='<div class="mods-empty">No mods found.</div>';return;}
+  list.innerHTML=hits.map(function(m){
+    var icon=m.icon_url?'<img src="'+esc(m.icon_url)+'" onerror="this.style.display=\'none\'">':'🧩';
+    var dl=m.downloads>1e6?(m.downloads/1e6).toFixed(1)+'M':m.downloads>1e3?Math.round(m.downloads/1e3)+'K':m.downloads;
+    var loaders=(m.categories||[]).filter(c=>['fabric','forge','neoforge','quilt'].includes(c));
+    return '<div class="mod-card"><div class="mod-icon">'+icon+'</div><div class="mod-info"><div class="mod-name">'+esc(m.title)+'</div><div class="mod-desc">'+esc(m.description)+'</div><div class="mod-tags">'+loaders.map(l=>'<span class="mod-tag">'+l+'</span>').join('')+'<span class="mod-tag">'+dl+' dl</span></div></div><div class="mod-actions"><button class="btn-sm" onclick="installMod(\''+m.project_id+'\',\''+esc(m.title)+'\')">Install</button></div></div>';
+  }).join('');
+}
+
+async function installMod(id,name){
+  if(!window.electron)return;
+  var mcVer=document.getElementById('mod-mc-ver').value;
+  var loader=document.getElementById('mod-loader').value;
+  toast('⏳ Fetching '+name+'...');
+  var vers=await window.electron.modrinthGetVersions({projectId:id,mcVersion:mcVer,loader:loader||undefined});
+  if(!vers.success||!vers.data.length){toast('❌ No compatible version found for '+( loader||'any loader'));return;}
+  // Pick the version file matching the selected loader
+  var matchedVer=vers.data[0];
+  if(loader){
+    matchedVer=vers.data.find(v=>(v.loaders||[]).includes(loader))||vers.data[0];
+  }
+  var file=(matchedVer.files||[]).find(f=>f.primary)||(matchedVer.files||[])[0];
+  if(!file){toast('❌ No file found');return;}
+  var r=await window.electron.modrinthInstall({downloadUrl:file.url,fileName:file.filename});
+  if(r.success)toast('✅ '+name+' installed! ('+( loader||'mod')+')',3000);
+  else toast('❌ '+r.error);
+}
+
+async function loadInstalledMods(){
+  if(!window.electron)return;
+  var list=document.getElementById('installed-list');
+  var mods=await window.electron.getMods();
+  if(!mods||!mods.length){list.innerHTML='<div class="mods-empty">No mods installed.<br>Browse Modrinth to add some.</div>';return;}
+  list.innerHTML=mods.map(m=>'<div class="mod-card"><div class="mod-icon">🧩</div><div class="mod-info"><div class="mod-name">'+esc(m)+'</div><div class="mod-desc">.quivemc/mods/</div></div><div class="mod-actions"><button class="btn-sm red" onclick="deleteMod(\''+esc(m)+'\')">Remove</button></div></div>').join('');
+}
+
+async function deleteMod(f){
+  if(!window.electron)return;
+  var r=await window.electron.deleteMod({fileName:f});
+  if(r.success){toast('🗑️ Removed '+f);loadInstalledMods();}else toast('❌ '+r.error);
+}
+
+async function loadForgeVersionList(){
+  if(!window.electron)return;
+  var sel=document.getElementById('forge-mc-ver');
+  // Populate with installed vanilla versions
+  var inst=await window.electron.getVersions();
+  var vanilla=(inst||[]).filter(v=>!v.includes('fabric')&&!v.includes('forge')&&!v.includes('quilt'));
+  if(vanilla.length){
+    sel.innerHTML=vanilla.map(v=>'<option value="'+v+'">'+v+'</option>').join('');
+  }
+  // Also populate OptiFine MC version dropdown
+  var osel=document.getElementById('optifine-mc-ver');
+  if(osel&&vanilla.length){
+    osel.innerHTML=vanilla.map(v=>'<option value="'+v+'">'+v+'</option>').join('');
+  }
+}
+
+async function loadFabricVersions(){
+  if(!window.electron)return;
+  var sel=document.getElementById('fabric-mc-ver');
+  if(sel.options.length>1&&sel.options[0].value!=='')return;
+  sel.innerHTML='<option value="">Loading...</option>';
+  var r=await window.electron.fabricGetMcVersions();
+  if(r.success&&r.versions.length)sel.innerHTML=r.versions.map(v=>'<option value="'+v+'">'+v+'</option>').join('');
+  else sel.innerHTML='<option value="">Failed to load</option>';
+}
+
+async function installFabric(){
+  if(!window.electron)return;
+  var mcVer=document.getElementById('fabric-mc-ver').value;
+  if(!mcVer){toast('⚠️ Select a Minecraft version first');return;}
+  var btn=document.getElementById('fabric-btn'),status=document.getElementById('fabric-status');
+  btn.disabled=true;btn.textContent='Installing...';status.style.color='var(--p3)';status.textContent='Downloading...';
+  window.electron.onInstallProgress&&window.electron.onInstallProgress(function(d){status.textContent=d.step;});
+  var r=await window.electron.installFabric({mcVersion:mcVer});
+  if(r.success){toast('✅ Fabric '+mcVer+' installed!',3500);status.style.color='#86efac';status.textContent='✅ Select "'+r.versionId+'" in Play tab';var inst=await window.electron.getVersions();installedVersions=new Set(inst||[]);allFabricVersions=(inst||[]).filter(v=>v.startsWith('fabric-'));filterVersions();}
+  else{toast('❌ '+r.error,5000);status.style.color='#fca5a5';status.textContent='❌ '+r.error;}
+  btn.disabled=false;btn.textContent='Install Fabric';
+}
+
+async function loadForgeVersions(){
+  if(!window.electron)return;
+  var mcVer=document.getElementById('forge-mc-ver').value;
+  if(!mcVer){toast('⚠️ Select a Minecraft version first');return;}
+  var btn=document.getElementById('forge-load-btn');
+  var sel=document.getElementById('forge-ver');
+  var status=document.getElementById('forge-status');
+  btn.disabled=true;sel.innerHTML='<option value="">Loading...</option>';status.textContent='Fetching Forge versions...';
+  var r=await window.electron.forgeGetVersions({mcVersion:mcVer});
+  if(r.success&&r.versions.length){
+    sel.innerHTML=r.versions.map(v=>'<option value="'+v.version+'">'+v.version+(v.tag?' ★ '+v.tag:'')+'</option>').join('');
+    document.getElementById('forge-btn').style.display='';
+    status.textContent=r.versions.length+' versions available';status.style.color='var(--tm)';
+  } else {
+    sel.innerHTML='<option value="">No versions found</option>';
+    status.style.color='#fca5a5';
+    status.textContent='❌ '+(r.error||'No Forge for this version');
+  }
+  btn.disabled=false;
+}
+
+async function installForge(){
+  if(!window.electron)return;
+  var mcVer=document.getElementById('forge-mc-ver').value;
+  var forgeVer=document.getElementById('forge-ver').value;
+  if(!mcVer||!forgeVer){toast('⚠️ Select MC version and Forge version');return;}
+  var btn=document.getElementById('forge-btn'),status=document.getElementById('forge-status');
+  btn.disabled=true;btn.textContent='Installing...';
+  status.style.color='var(--p3)';status.textContent='Downloading Forge installer...';
+  window.electron.onInstallProgress&&window.electron.onInstallProgress(function(d){status.textContent=d.step;});
+  var r=await window.electron.installForge({mcVersion:mcVer,forgeVersion:forgeVer});
+  if(r.success){
+    toast('✅ Forge installed!',3500);
+    status.style.color='#86efac';
+    status.textContent='✅ Forge installed — select it in the Play tab to launch';
+    var inst=await window.electron.getVersions();installedVersions=new Set(inst||[]);filterVersions();
+  } else {
+    toast('❌ '+r.error,5000);
+    status.style.color='#fca5a5';
+    status.textContent='❌ '+r.error;
+  }
+  btn.disabled=false;btn.textContent='Install Forge';
+}
+
+async function pickOptiFineJar(){
+  if(!window.electron)return;
+  var mcVer=document.getElementById('optifine-mc-ver').value;
+  if(!mcVer){toast('⚠️ Select a Minecraft version first');return;}
+  var status=document.getElementById('optifine-status');
+  var btn=document.getElementById('optifine-pick-btn');
+
+  // Pick the OptiFine jar file
+  var pick=await window.electron.pickFile({title:'Select OptiFine Installer',extensions:['jar']});
+  if(!pick||!pick.success)return;
+
+  btn.disabled=true;btn.textContent='Installing...';
+  status.style.color='var(--p3)';status.textContent='Running OptiFine installer...';
+
+  var r=await window.electron.installOptiFine({jarPath:pick.filePath,mcVersion:mcVer});
+  if(r.success){
+    toast('✅ OptiFine installed! Select "'+r.versionId+'" in the Play tab',4000);
+    status.style.color='#86efac';status.textContent='✅ Installed as: '+r.versionId;
+    var inst=await window.electron.getVersions();installedVersions=new Set(inst||[]);filterVersions();
+  } else {
+    toast('❌ '+r.error,5000);
+    status.style.color='#fca5a5';status.textContent='❌ '+r.error;
+  }
+  btn.disabled=false;btn.textContent='Pick Installer';
+}
+
+// ── Profiles ──────────────────────────────────────────────────────────────────
+var curProfileId=null;
+
+async function loadProfiles(){
+  if(!window.electron)return;
+  var r=await window.electron.profilesGet();
+  if(!r.success)return;
+  var data=r.data;curProfileId=data.active;
+  // Populate version selector
+  var vsel=document.getElementById('prof-form-ver');
+  var opts=['<option value="">No version set</option>',...allFabricVersions.map(v=>'<option value="'+v+'">'+v+'</option>'),...allVersions.filter(v=>v.type==='release').slice(0,30).map(v=>'<option value="'+v.id+'">'+v.id+'</option>')];
+  vsel.innerHTML=opts.join('');
+  // Render profile list
+  document.getElementById('prof-list').innerHTML=data.profiles.map(function(p){
+    var on=p.id===curProfileId;
+    return '<div class="prof-item'+(on?' on':'')+'" onclick="selectProfile(\''+p.id+'\',this)">'
+      +'<span class="prof-item-icon">'+(p.icon||'⛏️')+'</span>'
+      +'<div class="prof-item-info"><div class="prof-item-name">'+esc(p.name)+'</div><div class="prof-item-ver">'+(p.version||'No version set')+'</div></div>'
+      +'</div>';
+  }).join('');
+  if(curProfileId)selectProfile(curProfileId,null,false);
+}
+
+async function selectProfile(id,el,setActive){
+  if(!window.electron)return;
+  if(setActive!==false){curProfileId=id;await window.electron.profilesSetActive({id});loadProfiles();return;}
+  var r=await window.electron.profilesGet();
+  var p=r.data.profiles.find(x=>x.id===id);if(!p)return;
+  document.getElementById('prof-active-label').textContent=(p.icon||'⛏️')+' '+p.name+(p.version?' — '+p.version:'');
+  document.getElementById('prof-launch-btn').style.display=p.version?'':'none';
+  document.getElementById('prof-add-mod-btn').style.display='';
+  document.getElementById('prof-folder-btn').style.display='';
+  var mr=await window.electron.profilesGetMods({id});
+  var list=document.getElementById('prof-mods');
+  if(!mr.success||!mr.mods.length){list.innerHTML='<div class="mods-empty">No mods in this profile.<br>Click "+ Add Mod" to search Modrinth.</div>';return;}
+  list.innerHTML=mr.mods.map(m=>'<div class="mod-card"><div class="mod-icon">🧩</div><div class="mod-info"><div class="mod-name">'+esc(m)+'</div></div><div class="mod-actions"><button class="btn-sm red" onclick="deleteProfileMod(\''+esc(m)+'\')">✕</button></div></div>').join('');
+}
+
+function showProfForm(id){
+  document.getElementById('prof-form-id').value=id||'';
+  document.getElementById('prof-form-name').value='';
+  document.getElementById('prof-form-icon').value='';
+  document.getElementById('prof-form-ver').value='';
+  document.getElementById('prof-form-loader').value='fabric';
+  document.getElementById('prof-form-title').textContent=id?'Edit Profile':'New Profile';
+  // If editing, prefill with existing profile data
+  if(id&&window.electron){
+    window.electron.profilesGet().then(pr=>{
+      var p=pr.data&&pr.data.profiles&&pr.data.profiles.find(x=>x.id===id);
+      if(p){
+        document.getElementById('prof-form-name').value=p.name||'';
+        document.getElementById('prof-form-icon').value=p.icon||'';
+        document.getElementById('prof-form-ver').value=p.version||'';
+        document.getElementById('prof-form-loader').value=p.loader||'fabric';
+      }
+    });
+  }
+  document.getElementById('prof-form').style.display='block';
+}
+
+async function saveProfile(){
+  if(!window.electron)return;
+  var id=document.getElementById('prof-form-id').value;
+  var name=document.getElementById('prof-form-name').value.trim();
+  var icon=document.getElementById('prof-form-icon').value.trim()||'⛏️';
+  var version=document.getElementById('prof-form-ver').value;
+  var loader=document.getElementById('prof-form-loader').value;
+  if(!name){toast('⚠️ Enter a profile name');return;}
+  var r=id?await window.electron.profilesUpdate({id,name,icon,version,loader}):await window.electron.profilesCreate({name,icon,version,loader});
+  if(r.success){toast('✅ Profile saved');document.getElementById('prof-form').style.display='none';loadProfiles();}
+  else toast('❌ '+r.error);
+}
+
+async function launchProfile(){
+  if(!window.electron||!curProfileId)return;
+  var username=localStorage.getItem('mc_username')||'Player';
+  var acc=await window.electron.msGetAccount();
+  if(acc&&acc.account)username=acc.account.username;
+  var btn=document.getElementById('prof-launch-btn');
+  btn.disabled=true;btn.textContent='⏳ Launching...';
+  // Get profile version for overlay label
+  var pr=await window.electron.profilesGet();
+  var profile=pr.data&&pr.data.profiles&&pr.data.profiles.find(p=>p.id===curProfileId);
+  showLaunchOverlay((profile?profile.name+' — ':'')+(profile?profile.version:''));
+  var r=await window.electron.profilesLaunch({profileId:curProfileId,username,ramGb:parseInt(localStorage.getItem('mc_ram_gb')||'4')});
+  hideLaunchOverlay();
+  toast(r&&r.success?'✅ Launched!':'❌ '+(r?r.error:'Failed'),3500);
+  setTimeout(()=>{btn.disabled=false;btn.textContent='▶ Launch';},3000);
+}
+
+async function deleteProfileMod(f){
+  if(!window.electron||!curProfileId)return;
+  var r=await window.electron.profilesDeleteMod({profileId:curProfileId,fileName:f});
+  if(r.success){toast('🗑️ Removed');selectProfile(curProfileId,null,false);}else toast('❌ '+r.error);
+}
+
+function browseModsForProfile(){
+  // Pre-fill version and loader from the current profile
+  if(window.electron&&curProfileId){
+    window.electron.profilesGet().then(pr=>{
+      var p=pr.data&&pr.data.profiles&&pr.data.profiles.find(x=>x.id===curProfileId);
+      if(p){
+        // Populate version dropdown
+        var verSel=document.getElementById('prof-mod-ver');
+        if(verSel){
+          verSel.innerHTML='<option value="">Any version</option>';
+          if(p.version) verSel.innerHTML+='<option value="'+esc(p.version)+'" selected>'+esc(p.version)+'</option>';
+        }
+        // Set loader
+        var ldSel=document.getElementById('prof-mod-loader');
+        if(ldSel&&p.loader) ldSel.value=p.loader;
+      }
+    });
+  }
+  document.getElementById('prof-search-wrap').style.display='flex';
+}
+function openProfileFolder(){window.electron&&window.electron.profilesOpenFolder&&window.electron.profilesOpenFolder({profileId:curProfileId});}
+
+async function searchModsForProfile(){
+  if(!window.electron||!curProfileId)return;
+  var q=document.getElementById('prof-mod-search').value.trim();
+  var mcVer=document.getElementById('prof-mod-ver').value||'';
+  var loader=document.getElementById('prof-mod-loader').value||'';
+  var res=document.getElementById('prof-mod-results');
+  res.innerHTML='<div style="color:var(--tm);font-size:.76rem;padding:.35rem 0;">⏳ Searching...</div>';
+  var r=await window.electron.modrinthSearch({query:q,mcVersion:mcVer,loader,limit:12});
+  if(!r.success||!r.data.hits.length){res.innerHTML='<div style="color:var(--tm);font-size:.76rem;">No results.</div>';return;}
+  res.innerHTML=r.data.hits.map(m=>'<div style="display:flex;align-items:center;gap:.45rem;background:var(--cb);border:1px solid var(--cbr);border-radius:7px;padding:.38rem .6rem;"><span style="flex:1;font-size:.76rem;color:var(--tl);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(m.title)+'</span><button class="btn-sm" style="padding:.22rem .55rem;font-size:.68rem;" onclick="addModToProfile(\''+m.project_id+'\',\''+esc(m.title)+'\',\''+mcVer+'\',\''+loader+'\')">Add</button></div>').join('');
+}
+
+async function addModToProfile(id,name,mcVerOverride,loaderOverride){
+  if(!window.electron||!curProfileId)return;
+  toast('⏳ Fetching '+name+'...');
+  var pr=await window.electron.profilesGet();
+  var profile=pr.data.profiles.find(p=>p.id===curProfileId);
+  var mcVer=mcVerOverride||document.getElementById('prof-mod-ver').value||(profile?profile.version:'');
+  var loader=loaderOverride||document.getElementById('prof-mod-loader').value||(profile?profile.loader:'fabric');
+  var vers=await window.electron.modrinthGetVersions({projectId:id,mcVersion:mcVer,loader:loader||undefined});
+  if(!vers.success||!vers.data.length){toast('❌ No compatible version');return;}
+  var file=(vers.data[0].files||[]).find(f=>f.primary)||vers.data[0].files[0];
+  if(!file){toast('❌ No file');return;}
+  var r=await window.electron.profilesInstallMod({profileId:curProfileId,downloadUrl:file.url,fileName:file.filename});
+  if(r.success){toast('✅ '+name+' added!',3000);selectProfile(curProfileId,null,false);}else toast('❌ '+r.error);
+}
+
+// ── Microsoft account ─────────────────────────────────────────────────────────
+var msTimer=null;
+
+async function loadAccountState(){
+  if(!window.electron)return;
+  var r=await window.electron.msGetAccount();
+  if(r&&r.account)showMsLoggedIn(r.account);
+}
+
+async function showMsLoggedIn(acc){
+  document.getElementById('acct-out').style.display='none';
+  var el=document.getElementById('acct-in');el.style.display='flex';
+  document.getElementById('acct-name').textContent=acc.username;
+  var uuidEl=document.getElementById('acct-uuid');
+  if(uuidEl)uuidEl.textContent=acc.uuid?acc.uuid.substring(0,8)+'...':'';
+
+  if(acc.uuid){
+    var uuid=acc.uuid;
+    var skinUrl=acc.skin||null;
+
+    // Toolbar avatar
+    var tbUrl='https://visage.surgeplay.com/face/22/'+uuid;
+    var tbAv=document.getElementById('tb-avatar');
+    tbAv.innerHTML='<img src="'+tbUrl+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" onerror="this.onerror=null;this.src=\'https://crafatar.com/avatars/'+uuid+'?size=22&overlay\'">';
+
+    // 3D skin viewer using skinview3d
+    var canvas=document.getElementById('acct-skin-3d');
+    if(canvas && typeof skinview3d !== 'undefined'){
+      // Destroy previous viewer if exists
+      if(window._skinViewer){ try{window._skinViewer.dispose();}catch(e){} }
+
+      // Fetch skin as base64 — first check if we have a saved skin in library (most recent = index 0)
+      var skinBase64=null;
+      var currentModel='default';
+      // Try last saved skin from library first
+      if(window.electron.skinsList){
+        var libR=await window.electron.skinsList();
+        if(libR.success&&libR.skins&&libR.skins.length){
+          var lastSkin=libR.skins[0];
+          var lastB=await window.electron.skinsGetBase64({id:lastSkin.id});
+          if(lastB.success){skinBase64=lastB.base64;window._currentSkinBase64=lastB.base64;currentModel=lastSkin.variant==='slim'?'slim':'default';}
+        }
+      }
+      // Fall back to Mojang skin URL
+      if(!skinBase64&&skinUrl&&window.electron.fetchSkin){
+        var fr=await window.electron.fetchSkin(skinUrl);
+        if(fr.success){skinBase64=fr.base64;window._currentSkinBase64=fr.base64;}
+      }
+
+      // Set radio button to match detected model
+      var radios=document.querySelectorAll('input[name="skin-variant"]');
+      radios.forEach(function(r){r.checked=(r.value===(currentModel==='slim'?'slim':'classic'));});
+
+      var viewer=new skinview3d.SkinViewer({
+        canvas: canvas,
+        width: 120,
+        height: 200,
+        skin: skinBase64 || skinUrl || 'https://visage.surgeplay.com/skin/'+uuid,
+        model: currentModel,
+      });      viewer.renderer.setClearColor(0x000000, 0);
+      viewer.autoRotate = true;
+      viewer.autoRotateSpeed = 0.6;
+      viewer.zoom = 0.9;
+      viewer.controls.enableRotate = true;
+      viewer.controls.enableZoom = false;
+      viewer.controls.enablePan = false;
+      window._skinViewer = viewer;
+    } else {
+      // Fallback if skinview3d not loaded
+      var img=document.getElementById('acct-skin-3d');
+      if(img) img.src='https://visage.surgeplay.com/full/240/'+uuid;
+    }
+  }
+
+  // Update titlebar text
+  document.getElementById('tb-username').textContent=acc.username;
+  document.getElementById('tb-username').style.color='var(--tl)';
+  // Update Discord presence
+  window.electron&&window.electron.discordPresence&&window.electron.discordPresence({state:'Signed in as '+acc.username,details:'In QuiveMC Launcher'});
+  // Load skin library
+  loadSkinLibrary();
+}
+
+async function startMsLogin(){
+  if(!window.electron){toast('⚠️ Not in Electron');return;}
+  var btn=document.getElementById('ms-btn');
+  btn.disabled=true;btn.textContent='⏳ Opening sign-in window...';
+  var r=await window.electron.msStartLogin();
+  if(r.success){
+    toast('✅ Signed in as '+r.username+'!',3500);
+    showMsLoggedIn(r);
+  } else {
+    if(r.error && r.error!=='Login window closed') toast('❌ '+r.error,5000);
+  }
+  btn.disabled=false;
+  btn.innerHTML='<svg width="15" height="15" viewBox="0 0 21 21" fill="currentColor"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg> Sign in with Microsoft';
+}
+
+function previewSkinVariant(variant){
+  if(!window._skinViewer)return;
+  // Reload current skin with new model
+  var currentSkin=window._skinViewer.skinUrl||window._currentSkinBase64;
+  if(currentSkin){
+    window._skinViewer.loadSkin(currentSkin,{model:variant==='slim'?'slim':'default'});
+  }
+}
+
+async function changeSkin(){
+  if(!window.electron)return;
+  var status=document.getElementById('skin-upload-status');
+  status.style.color='var(--p3)';status.textContent='Opening file picker...';
+  var pick=await window.electron.pickSkinFile();
+  if(!pick.success){status.textContent='';return;}
+  var variant=document.querySelector('input[name="skin-variant"]:checked').value;
+  status.textContent='⏳ Uploading skin...';
+  var r=await window.electron.uploadSkin({filePath:pick.filePath,variant});
+  if(r.success){
+    status.style.color='#86efac';status.textContent='✅ Skin updated!';
+    toast('✅ Skin updated!',3000);
+    // Save to skin library
+    await window.electron.skinsSave({filePath:pick.filePath,variant});
+    loadSkinLibrary();
+    // Reload 3D viewer with new skin immediately using the local file
+    if(window._skinViewer){
+      var fetchR=await window.electron.fetchSkin('file:///'+pick.filePath.replace(/\\/g,'/'));
+      if(fetchR&&fetchR.success){
+        window._currentSkinBase64=fetchR.base64;
+        window._skinViewer.loadSkin(fetchR.base64,{model:variant==='slim'?'slim':'default'});
+      }
+    }
+    setTimeout(()=>{status.textContent='';},3000);
+  } else {
+    status.style.color='#fca5a5';status.textContent='❌ '+r.error;
+    toast('❌ '+r.error,5000);
+  }
+}
+
+async function loadSkinLibrary(){
+  if(!window.electron)return;
+  var lib=document.getElementById('skin-library');
+  if(!lib)return;
+  var r=await window.electron.skinsList();
+  if(!r.success||!r.skins.length){
+    lib.innerHTML='<div style="font-size:.78rem;color:var(--tm);grid-column:1/-1;padding:1rem 0;">No saved skins yet.<br>Upload one using "Choose File".</div>';
+    return;
+  }
+  lib.innerHTML=r.skins.map(s=>`
+    <div style="position:relative;cursor:pointer;border-radius:10px;background:var(--cb);border:1px solid var(--cbr);padding:.4rem;text-align:center;transition:border-color .15s;" 
+         title="${esc(s.name)}" onmouseenter="this.style.borderColor='var(--p1)'" onmouseleave="this.style.borderColor='var(--cbr)'">
+      <canvas id="skinlib-${s.id}" width="80" height="130" style="display:block;border-radius:6px;cursor:pointer;" onclick="applySkinFromLibrary('${s.id}','${s.variant||'classic'}')"></canvas>
+      <div style="font-size:.62rem;color:var(--tm);margin-top:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px;">${esc(s.name)}</div>
+      <div style="font-size:.58rem;color:var(--p3);margin-top:.1rem;">${s.variant||'classic'}</div>
+      <button onclick="deleteSkinFromLibrary('${s.id}')" style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:#ef4444;border:none;color:#fff;font-size:.6rem;cursor:pointer;line-height:16px;text-align:center;padding:0;display:none;" class="skin-del-btn">✕</button>
+    </div>
+  `).join('');
+
+  // Show delete button on hover
+  lib.querySelectorAll('div[title]').forEach(function(card){
+    var btn=card.querySelector('.skin-del-btn');
+    if(!btn)return;
+    card.addEventListener('mouseenter',function(){btn.style.display='block';});
+    card.addEventListener('mouseleave',function(){btn.style.display='none';});
+  });
+
+  // Render rotating 3D skins
+  for(var s of r.skins){
+    (async function(skin){
+      var br=await window.electron.skinsGetBase64({id:skin.id});
+      if(!br.success)return;
+      var canvas=document.getElementById('skinlib-'+skin.id);
+      if(!canvas||typeof skinview3d==='undefined')return;
+      try {
+        var viewer=new skinview3d.SkinViewer({
+          canvas: canvas,
+          width: 80,
+          height: 130,
+          skin: br.base64,
+          model: (skin.variant==='slim')?'slim':'default',
+        });
+        viewer.renderer.setClearColor(0x000000, 0);
+        viewer.autoRotate = true;
+        viewer.autoRotateSpeed = 1.2;
+        viewer.zoom = 0.85;
+        viewer.controls.enableRotate = false;
+        viewer.controls.enableZoom = false;
+      } catch(e) {
+        // fallback: draw face on canvas
+        var tmp=new Image(); tmp.onload=function(){
+          var ctx=canvas.getContext('2d'); ctx.imageSmoothingEnabled=false;
+          ctx.drawImage(tmp,8,8,8,8,10,10,60,60);
+          ctx.drawImage(tmp,40,8,8,8,10,10,60,60);
+        }; tmp.src=br.base64;
+      }
+    })(s);
+  }
+}
+
+async function applySkinFromLibrary(id,variant){
+  if(!window.electron)return;
+  var status=document.getElementById('skin-upload-status');
+  status.style.color='var(--p3)';status.textContent='⏳ Applying skin...';
+  var br=await window.electron.skinsGetBase64({id});
+  if(!br.success){status.style.color='#fca5a5';status.textContent='❌ '+br.error;return;}
+  // Write to temp file and upload
+  var tempPath=await window.electron.fetchSkin('__write_temp__');// we'll use a different approach
+  // Get the file path from skins list
+  var list=await window.electron.skinsList();
+  var skin=list.skins&&list.skins.find(s=>s.id===id);
+  if(!skin){status.style.color='#fca5a5';status.textContent='❌ Skin not found';return;}
+  // Set variant radio
+  document.querySelectorAll('input[name="skin-variant"]').forEach(r=>r.checked=(r.value===variant));
+  var r=await window.electron.uploadSkin({filePath:skin.file,variant:skin.variant||variant});
+  if(r.success){
+    status.style.color='#86efac';status.textContent='✅ Skin applied!';
+    toast('✅ '+skin.name+' applied!',3000);
+    if(window._skinViewer){
+      window._currentSkinBase64=br.base64;
+      window._skinViewer.loadSkin(br.base64,{model:(skin.variant||variant)==='slim'?'slim':'default'});
+    }
+    setTimeout(()=>{status.textContent='';},3000);
+  } else {
+    status.style.color='#fca5a5';status.textContent='❌ '+r.error;
+  }
+}
+
+async function deleteSkinFromLibrary(id){
+  if(!window.electron)return;
+  await window.electron.skinsDelete({id});
+  loadSkinLibrary();
+}
+
+async function msLogout(){
+  if(!window.electron)return;
+  if(msTimer){clearInterval(msTimer);msTimer=null;}
+  await window.electron.msLogout();
+  document.getElementById('acct-in').style.display='none';
+  document.getElementById('acct-out').style.display='flex';
+  var btn=document.getElementById('ms-btn');btn.disabled=false;
+  btn.innerHTML='<svg width="15" height="15" viewBox="0 0 21 21" fill="currentColor"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg> Sign in with Microsoft';
+  document.getElementById('tb-av-txt').textContent='?';
+  document.getElementById('tb-username').textContent='Not logged in';
+  document.getElementById('tb-username').style.color='var(--tm)';
+  toast('✅ Signed out');
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+function saveUsername(){var u=document.getElementById('mc-username').value.trim();if(u){localStorage.setItem('mc_username',u);toast('✅ Username saved: '+u);}}
+(function(){var u=localStorage.getItem('mc_username');if(u)document.getElementById('mc-username').value=u;})();
+
+function saveRam(){
+  var v=document.getElementById('ram-slider').value;
+  localStorage.setItem('mc_ram_gb',v);
+  toast('✅ RAM set to '+v+'GB — takes effect next launch');
+}
+(function(){
+  var saved=parseInt(localStorage.getItem('mc_ram_gb')||'4');
+  var sl=document.getElementById('ram-slider');
+  if(sl){sl.value=saved;document.getElementById('ram-label').textContent=saved+'GB';}
+})();
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadAvailableVersions();
+
+loadAccountState();
+
+// ── Auto-update notification ──────────────────────────────────────────────────
+if(window.electron&&window.electron.onUpdateAvailable){
+  window.electron.onUpdateAvailable(function(data){
+    // Show update banner at top of launcher
+    var banner=document.createElement('div');
+    banner.id='update-banner';
+    banner.style.cssText='position:fixed;top:38px;left:60px;right:0;z-index:999;background:linear-gradient(135deg,var(--p1),var(--pk));color:#fff;padding:.5rem 1.2rem;display:flex;align-items:center;gap:.75rem;font-size:.8rem;font-weight:600;';
+    banner.innerHTML='<span style="flex:1;">&#x1F680; QuiveMC Launcher v'+data.version+' is available!</span>'
+      +'<button onclick="doLauncherUpdate(\''+data.version+'\',\''+data.downloadUrl+'\')" style="background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:50px;padding:.25rem .9rem;cursor:pointer;font-size:.76rem;font-weight:700;">Update Now</button>'
+      +'<button onclick="document.getElementById(\'update-banner\').remove()" style="background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:1rem;line-height:1;">&times;</button>';
+    document.body.appendChild(banner);
+    // Adjust main area to account for banner
+    var main=document.querySelector('.main');
+    if(main) main.style.top='70px';
+  });
+}
+
+async function doLauncherUpdate(version,downloadUrl){
+  if(!window.electron)return;
+  var btn=document.querySelector('#update-banner button');
+  if(btn){btn.disabled=true;btn.textContent='Downloading...';}
+  await window.electron.doUpdate({version,downloadUrl});
+}
+
+</script>
+
+<!-- Launch overlay (CurseForge-style) -->
+<div id="launch-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,5,20,.92);backdrop-filter:blur(12px);flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;">
+  <div style="position:relative;width:90px;height:90px;">
+    <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--pk));padding:3px;animation:spin 1.2s linear infinite;">
+      <div style="width:100%;height:100%;border-radius:50%;background:#0a0514;display:flex;align-items:center;justify-content:center;font-size:2.2rem;">⚡</div>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <div style="font-family:'Cinzel Decorative',serif;font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,#e2d9f3,#c084fc,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.4rem;">QuiveMC</div>
+    <div id="launch-overlay-status" style="font-size:.85rem;color:#a89bc2;">Starting Minecraft...</div>
+  </div>
+  <div style="width:280px;">
+    <div style="background:rgba(139,92,246,.14);border-radius:50px;height:4px;overflow:hidden;">
+      <div id="launch-overlay-bar" style="height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);border-radius:50px;width:0%;transition:width .6s ease;"></div>
+    </div>
+  </div>
+  <div style="font-size:.72rem;color:rgba(168,155,194,.4);" id="launch-overlay-version"></div>
+</div>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+#launch-overlay { display: none; }
+#launch-overlay.active { display: flex; }
+</style>
+
+</body>
+</html>
+
+

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>QuiveMC Launcher</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{
+      width:100%;height:100%;
+      background:#0d0618;
+      font-family:'Inter',sans-serif;
+      color:#e2d9f3;
+      overflow:hidden;
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      user-select:none;
+    }
+    .bg{position:fixed;inset:0;background:url('../assets/bg.jpg') center/cover no-repeat;opacity:.3;}
+    .content{position:relative;z-index:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+
+    .logo-ring{
+      width:100px;height:100px;border-radius:50%;
+      background:linear-gradient(135deg,#8b5cf6,#ec4899);
+      padding:3px;
+      box-shadow:0 0 40px rgba(139,92,246,.6),0 0 80px rgba(236,72,153,.3);
+      animation:pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse{0%,100%{box-shadow:0 0 40px rgba(139,92,246,.6),0 0 80px rgba(236,72,153,.3)}50%{box-shadow:0 0 60px rgba(139,92,246,.9),0 0 100px rgba(236,72,153,.5)}}
+    .logo-inner{width:100%;height:100%;border-radius:50%;background:#0d0618;display:flex;align-items:center;justify-content:center;}
+    .logo-inner img{width:60px;height:60px;object-fit:contain}
+    .logo-inner .fallback{font-family:'Cinzel Decorative',serif;font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,#c084fc,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+    .title{font-family:'Cinzel Decorative',serif;font-size:2rem;font-weight:900;background:linear-gradient(135deg,#e2d9f3 0%,#c084fc 60%,#ec4899 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .subtitle{font-size:.78rem;color:#a89bc2;letter-spacing:.15em;text-transform:uppercase}
+
+    .progress-wrap{width:260px}
+    .progress-bar-bg{background:rgba(139,92,246,.15);border-radius:50px;height:4px;overflow:hidden}
+    .progress-bar{height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);border-radius:50px;width:0%;transition:width .4s ease}
+    .progress-label{font-size:.7rem;color:#a89bc2;margin-top:.5rem;text-align:center;min-height:1em}
+    .progress-label.error{color:#ff6b6b}
+
+    .dots{display:flex;gap:6px;justify-content:center}
+    .dot{width:6px;height:6px;border-radius:50%;background:#8b5cf6;animation:dotPulse 1.4s ease-in-out infinite}
+    .dot:nth-child(2){animation-delay:.2s}
+    .dot:nth-child(3){animation-delay:.4s}
+    @keyframes dotPulse{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+    .version{position:fixed;bottom:16px;right:16px;font-size:.65rem;color:rgba(168,155,194,.4)}
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="content">
+    <div class="logo-ring">
+      <div class="logo-inner">
+        <img src="../assets/icon.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" alt=""/>
+        <div class="fallback" style="display:none">QMC</div>
+      </div>
+    </div>
+    <div>
+      <div class="title">QuiveMC</div>
+      <div class="subtitle" id="subtitle">Launcher</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar" id="bar"></div></div>
+      <div class="progress-label" id="label">Starting...</div>
+    </div>
+    <div class="dots" id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  </div>
+  <div class="version">v1.0.8</div>
+
+  <script>
+    var bar     = document.getElementById('bar');
+    var label   = document.getElementById('label');
+    var subtitle = document.getElementById('subtitle');
+    var dots    = document.getElementById('dots');
+
+    // Read ?text= param — set by main.js for install/uninstall/startup
+    var mode = new URLSearchParams(location.search).get('text') || 'Starting';
+
+    // Set subtitle based on mode
+    if (mode === 'Installing')   subtitle.textContent = 'Installer';
+    else if (mode === 'Uninstalling') subtitle.textContent = 'Uninstaller';
+    else subtitle.textContent = 'Launcher';
+
+    // Steps for each mode
+    var stepSets = {
+      'Starting': [
+        { pct: 15, msg: 'Loading launcher...' },
+        { pct: 35, msg: 'Connecting to servers...' },
+        { pct: 55, msg: 'Checking for updates...' },
+        { pct: 75, msg: 'Fetching Minecraft versions...' },
+        { pct: 90, msg: 'Almost ready...' },
+      ],
+      'Installing': [
+        { pct: 10, msg: 'Preparing installation...' },
+        { pct: 35, msg: 'Copying files...' },
+        { pct: 60, msg: 'Installing components...' },
+        { pct: 80, msg: 'Creating shortcuts...' },
+        { pct: 95, msg: 'Finalizing...' },
+      ],
+      'Uninstalling': [
+        { pct: 20, msg: 'Preparing to remove...' },
+        { pct: 50, msg: 'Removing files...' },
+        { pct: 75, msg: 'Cleaning up...' },
+        { pct: 95, msg: 'Almost done...' },
+      ],
+    };
+
+    var steps = stepSets[mode] || stepSets['Starting'];
+    var i = 0;
+    var timer;
+
+    function next() {
+      if (i >= steps.length) return;
+      bar.style.width   = steps[i].pct + '%';
+      label.textContent = steps[i].msg;
+      i++;
+      timer = setTimeout(next, 400 + Math.random() * 300);
+    }
+    setTimeout(next, 200);
+
+    // Called by main.js to update status text live
+    window.setStatus = function(text) {
+      clearTimeout(timer);
+      label.textContent = text;
+      bar.style.width = '99%';
+    };
+
+    // Called by main.js on error
+    window.showError = function(msg) {
+      clearTimeout(timer);
+      label.textContent = msg;
+      label.classList.add('error');
+      dots.style.display = 'none';
+    };
+  </script>
+</body>
+</html>
+

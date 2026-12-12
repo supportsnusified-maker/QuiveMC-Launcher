@@ -1,0 +1,30 @@
+{
+  "name": "quivemc-installer-splash",
+  "version": "1.0.0",
+  "description": "QuiveMC Installer Splash",
+  "main": "main.js",
+  "scripts": {
+    "build": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.quivemc.installer-splash",
+    "productName": "QuiveMC Installer",
+    "directories": { "output": "../dist-installer" },
+    "files": ["main.js", "splash.html", "assets/**/*", "node_modules/**/*"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "QuiveMC Launcher"
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}

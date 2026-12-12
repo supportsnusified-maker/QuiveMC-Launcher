@@ -1,0 +1,6 @@
+QuiveMC Launcher v1.0.0
+
+This software is provided by QuiveMC SMP.
+All rights reserved.
+
+By installing this software you agree to our terms of service at mc.quivemc.com
